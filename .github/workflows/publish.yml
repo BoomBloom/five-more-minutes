@@ -20,6 +20,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The branch "next" is a preview for trying a new stage. It appears under /next/.
+      - name: Add the preview
+        run: |
+          if git fetch --depth 1 origin next; then
+            git worktree add ../next FETCH_HEAD
+            cd ../next
+            npm ci
+            npm test
+            npm run build
+            cp -r dist "$GITHUB_WORKSPACE/dist/next"
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
