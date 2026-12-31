@@ -41,7 +41,7 @@ export function nearest(x: number, z: number): Near {
   return best;
 }
 
-export interface Building { shape: Point[]; x: number; z: number; reach: number; height: number; real: number }
+export interface Building { shape: Point[]; x: number; z: number; reach: number; height: number; real: number; osm: number }
 
 export const PAVEMENT = 1.8;
 
@@ -49,11 +49,14 @@ export const PAVEMENT = 1.8;
 const lower = (real: number, size: number) => real ? 3.6 + Math.min(45, real) * 0.15 : size < 60 ? 3.6 : 4.8;
 const area = (p: Point[]) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.z - b.x * a.z; }, 0)) / 2;
 
-export const BUILDINGS: Building[] = city.buildings.map(b => {
+const make = (b: { height: number; shape: number[][]; osm?: number }): Building => {
   const shape = b.shape.map(([x, z]) => ({ x, z })), xs = shape.map(p => p.x), zs = shape.map(p => p.z);
   const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
-  return { shape, x, z, reach: Math.max(...shape.map(p => Math.hypot(p.x - x, p.z - z))), height: lower(b.height, area(shape)), real: b.height };
-});
+  return { shape, x, z, reach: Math.max(...shape.map(p => Math.hypot(p.x - x, p.z - z))), height: lower(b.height, area(shape)), real: b.height, osm: b.osm ?? 0 };
+};
+export const BUILDINGS: Building[] = city.buildings.map(make);
+/** Only for the picture. They are too far from the streets to give shade. */
+export const FAR: Building[] = city.far.map(make);
 
 export function inside(shape: Point[], x: number, z: number): boolean {
   let odd = false;

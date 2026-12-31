@@ -2,7 +2,9 @@
 
 A small 3D browser game about a food delivery rider. The game is set in Doha. Speed alone will not win: the rider has to balance money, rating and energy.
 
-**This is stage 3: a full shift.** You have three minutes, up to five orders and three goals: earn QAR 50, keep a rating of 4.75, and finish with 20 energy. Wide roads are quick but sunny, and the sun costs energy. Narrow lanes are shaded but slower. On the way you meet late kitchens, a wrong map pin and a door with no parking. The city is still grey boxes on purpose.
+**This is stage 4: the Doha look.** You have three minutes, up to five orders and three goals: earn QAR 50, keep a rating of 4.75, and finish with 20 energy. Wide roads are quick but sunny, and the sun costs energy. Narrow lanes are shaded but slower. On the way you meet late kitchens, a wrong map pin and a door with no parking.
+
+The streets and buildings are the real ones around Msheireb and Souq Waqif, at about one third of their size and simplified. You can pass Al Koot Fort, the Souq Waqif mosque and the Fanar, with the towers of West Bay across the water. The restaurants are invented.
 
 ## Play it
 
@@ -34,13 +36,19 @@ These have not happened yet. So far only automatic tests and simulated riders ha
 
 `test/balance.test.ts` lets robot riders play whole shifts on the real streets in eight styles. The test fails if one simple habit becomes the best answer: mixing sun and shade must beat always taking the sun or always taking the shade, and careful answers must beat shortcuts. Robots can check the rules. They cannot check the fun.
 
+## The map
+
+Street lines and building shapes come from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors. The map data in `src/city.json` and `src/streets.ts` is available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Buildings are drawn lower than in real life, so the player can see over them. Colours, windows and landmarks were made for the game and are not exact copies.
+
+`tools/make-city.mjs` turns an OpenStreetMap download into `src/city.json`.
+
 ## Who made it
 
 The idea and the design decisions are by Mohannad Abuimeish. AI tools wrote the code from those decisions and ran the automatic tests. The full plan is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## For developers
 
-TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/shift.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`), so they can be tested alone.
+TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/shift.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`, `src/city.ts`, `src/signs.ts`), so they can be tested alone.
 
 ```bash
 npm test

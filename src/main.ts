@@ -188,7 +188,7 @@ function play(scene: CityScene, calm: () => boolean) {
     // Draw between the last two steps, so the ride is smooth on every screen.
     const k = spare / STEP, x = before.x + (bike.x - before.x) * k, z = before.z + (bike.z - before.z) * k;
     const heading = before.heading + wrap(bike.heading - before.heading) * k, to = goal();
-    scene.draw({ x, z, heading, steer: bike.steer, speed: speed(bike) }, to, dt);
+    scene.draw({ x, z, heading, steer: bike.steer, speed: speed(bike) }, to, dt, state === "ready");
     if (state === "riding" && toastLeft > 0 && (toastLeft -= dt) <= 0) toast("");
     if ($("hud").hidden) return;
     // During the wait, the big clock on the card tells the time.
@@ -197,7 +197,7 @@ function play(scene: CityScene, calm: () => boolean) {
   }
   requestAnimationFrame(frame);
   // For the browser test only. Not in the built game.
-  if (import.meta.env.DEV) Object.assign(window, { __fmm: { bike: () => bike, lap: () => lap, shift: () => shift, state: () => state } });
+  if (import.meta.env.DEV) Object.assign(window, { __fmm: { bike: () => bike, lap: () => lap, shift: () => shift, state: () => state, scene } });
 }
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)"), calm = () => motion.matches;

@@ -1,6 +1,6 @@
 # Five More Minutes: plan for the first version
 
-**31 December 2026. Status: approved by Mohannad. Stages 1 to 3 are built. They still need their tests with real people.**
+**31 December 2026. Status: approved by Mohannad. Stages 1 to 4 are built. They still need their tests with real people.**
 
 Ideas, sources and history are in BRAINSTORM.md (kept outside this project). "My call" marks a choice Claude made that Mohannad can change.
 
@@ -101,15 +101,16 @@ Claude ran 4,000 pretend shifts for each style of play (`balance-test.py`). Thes
 
 ### Balance test on the real streets
 
-Stage 3 replaced the guesses with robot riders on the real map, 12 shifts for each style (`test/balance.test.ts`). Still robots, not people.
+Stage 3 replaced the guesses with robot riders in the game itself. Stage 4 moved them to the real streets, so the numbers were measured again: 12 shifts for each style (`test/balance.test.ts`). Still robots, not people.
 
 | Style of play | All three stars |
 |---|---:|
-| Average rider, mixes sun and shade | 100% |
-| Average rider, always shade | 33% |
-| Average rider, always sun | 17% |
+| Average rider, mixes sun and shade | 92% |
+| Average rider, always shade | 42% |
+| Average rider, always sun | 42% |
+| Good rider, careful | 100% |
 | Good rider, stops at the door | 58% |
-| Good rider, leaves late orders | 50% |
+| Good rider, leaves late orders | 8% |
 | Rushes everything | 0% |
 | Slow beginner | 0%, but usually two stars |
 
@@ -128,8 +129,9 @@ It looks like a delivery app receipt and can be saved as a picture.
 ## 7. Look and controls
 
 - **Place:** 50 to 80 buildings, about eight connected streets and three shortcuts, from Msheireb and Souq Waqif. Street and building shapes come from OpenStreetMap, with a visible credit.
+- **Built in stage 4:** 116 buildings along 16 streets (7 wide roads, 6 lanes, 3 shortcuts). That is more than planned, because the real streets only connect well with all of them. Another 135 real buildings stand further away as a background.
 - **Look:** an architect's model. Cream, dusty rose and turquoise, dark roads, an orange delivery box, low sun and long shadows. Shadows show where the shade is.
-- **Camera:** behind and above, at about 45 degrees.
+- **Camera:** behind and above. Stage 4 made it a little lower and further back, so the landmarks and the towers of West Bay can be seen.
 - **Riding:** the bike moves forward by itself. You steer and brake (my call). This is easy to learn, and the same controls work on a phone with two thumbs.
 - **Walls:** touching one slows you down. It never ends the game.
 - **Screen:** time, money, rating and energy at the top. Problems appear as phone messages.

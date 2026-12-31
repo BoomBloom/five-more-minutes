@@ -36,7 +36,7 @@ test("real buildings, all of them off the streets", () => {
 });
 
 test("lines and walls meet where they should", () => {
-  const b = { shape: [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 4 }, { x: 0, z: 4 }], x: 2, z: 2, reach: 3, height: 5, real: 0 };
+  const b = { shape: [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 4 }, { x: 0, z: 4 }], x: 2, z: 2, reach: 3, height: 5, real: 0, osm: 0 };
   expect(meets(b, -4, 2, 4, 2)).toBeCloseTo(0.5);
   expect(meets(b, -4, 2, -1, 2)).toBe(Infinity);
   expect(meets(b, -4, 9, 9, 9)).toBe(Infinity);

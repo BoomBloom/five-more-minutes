@@ -60,11 +60,17 @@ const near = p => Math.min(...STREETS.flatMap(s => s.points.slice(1).map((b, i) 
 })));
 const kept = found.filter(b => Math.min(...b.shape.map(near)) < 14);
 console.log("found", found.length, "kept", kept.length, "points", kept.reduce((s, b) => s + b.shape.length, 0));
+// Buildings further away are only a background. The landmarks among them are made by hand in src/city.ts.
+const LANDMARKS = [10664399, 769149389, 220089109];
+const middle = LANDMARKS.map(id => found.find(b => b.id === id)).filter(Boolean);
+const far = found.filter(b => { const d = Math.min(...b.shape.map(near)); return d >= 14 && d < 75 && b.size > 24 && !middle.some(m => Math.hypot(m.cx - b.cx, m.cz - b.cz) < 16); });
+console.log("far", far.length, "points", far.reduce((s, b) => s + b.shape.length, 0), middle.map(m => [m.id, m.cx, m.cz, m.size].map(Math.round)));
 const round = n => Math.round(n * 100) / 100;
 writeFileSync(new URL("../src/city.json", import.meta.url), JSON.stringify({
   source: "© OpenStreetMap contributors, Open Database License (ODbL). openstreetmap.org/copyright", date: data.osm3s.timestamp_osm_base.slice(0, 10),
   buildings: kept.map(b => ({ osm: b.id, height: b.height, shape: b.shape.map(p => p.map(round)) })),
-}).replaceAll('{"osm"', '\n{"osm"'));
+  far: far.map(b => ({ height: b.height, shape: b.shape.map(p => p.map(n => Math.round(n * 10) / 10)) })),
+}).replaceAll('{"osm"', '\n{"osm"').replaceAll('{"height"', '\n{"height"'));
 if (process.argv[3]) {
   const S = 4.6, X = x => 760 + x * S, Z = z => 640 + z * S; let o = `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1250" style="background:#efe7d8;font:11px sans-serif">`;
   for (const s of STREETS) o += `<polyline points="${s.points.map(p => X(p.x) + "," + Z(p.z)).join(" ")}" fill="none" stroke="${s.width > 8 ? "#dba63a" : "#4d5a68"}" stroke-width="${s.width * S}" stroke-linejoin="round" stroke-linecap="round"/>`;

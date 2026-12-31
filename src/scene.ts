@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import { buildings, isLane, PAVEMENT, type Street, STREETS, SUN, type Point } from "./world";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { makeBuilding, makeFar, makeLamps, makeLandmarks, makePalms, makeSky, makeSkyline } from "./city";
+import { makeSigns } from "./signs";
+import { type Building, BUILDINGS, inShade, isLane, meets, PAVEMENT, type Street, STREETS, SUN, type Point } from "./world";
 import { MAX_SPEED, wrap } from "./bike";
 
 /** What the scene needs to know about the bike for one picture. */
@@ -8,7 +11,7 @@ export interface Pose { x: number; z: number; heading: number; steer: number; sp
 /** Where the player has to go, and the colour of its light. */
 export interface Goal extends Point { color: string }
 
-const SKY = 0xcfd6da;
+const SKY = 0xf5e6d3;
 
 /** A flat strip along these streets, with round corners, as one shape. */
 function ribbon(streets: Street[], extra: number, color: number, order: number, shaded = false): THREE.Mesh {
@@ -64,7 +67,7 @@ function makeBike(): { root: THREE.Group; lean: THREE.Group } {
   root.add(lean);
   const part = (g: THREE.BufferGeometry, color: number, x: number, y: number, z: number, tilt = 0) => {
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color }));
-    m.position.set(x, y, z); m.rotation.x = tilt; m.castShadow = true; lean.add(m);
+    m.position.set(x, y, z); m.rotation.x = tilt; lean.add(m);
     return m;
   };
   const wheel = new THREE.CylinderGeometry(0.36, 0.36, 0.17, 18).rotateZ(Math.PI / 2);
@@ -85,13 +88,18 @@ function makeBike(): { root: THREE.Group; lean: THREE.Group } {
 export class CityScene {
   readonly renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(50, 1, 0.5, 420);
+  private camera = new THREE.PerspectiveCamera(50, 1, 0.5, 520);
   private bike = makeBike();
-  private blocks: THREE.Mesh<THREE.BoxGeometry, THREE.MeshLambertMaterial>[] = [];
+  private blocks: { b: Building; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> }[] = [];
+  private shadow: THREE.Mesh<THREE.CircleGeometry, THREE.MeshBasicMaterial>;
   private gate = new THREE.Group();
   private arrow: THREE.Mesh;
   private tints: THREE.Color[] = [];
-  private ray = new THREE.Raycaster();
+  private sky: THREE.Mesh;
+  private clock = 0;
+  /** Lower when this computer cannot keep up, so the ride stays smooth. */
+  private sharp = 1;
+  private pace = { frames: 0, time: 0 };
   private yaw: number | null = null;
   private portrait = false;
   private size = "";
@@ -102,26 +110,44 @@ export class CityScene {
     this.renderer.shadowMap.enabled = true;
     const s = this.scene;
     s.background = new THREE.Color(SKY);
-    s.fog = new THREE.Fog(SKY, 90, 260);
-    s.add(new THREE.HemisphereLight(0xffffff, 0xb9b0a2, 1.7));
-    const sun = new THREE.DirectionalLight(0xfff3df, 2.3);
-    sun.position.set(SUN.x, SUN.y, SUN.z); sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0;
-    Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 130, bottom: -130, near: 1, far: 320 });
+    s.fog = new THREE.Fog(SKY, 110, 330);
+    s.add(new THREE.HemisphereLight(0xf7f3f2, 0xd0b7a2, 1.75));
+    const sun = new THREE.DirectionalLight(0xffe3bd, 2.35);
+    sun.position.set(SUN.x * 1.6, SUN.y * 1.6, SUN.z * 1.6); sun.castShadow = true;
+    sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.2;
+    Object.assign(sun.shadow.camera, { left: -175, right: 175, top: 150, bottom: -150, near: 1, far: 420 });
     s.add(sun);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xc9c5bc, depthWrite: false }));
-    ground.renderOrder = -4; ground.receiveShadow = true;
-    s.add(ground, ribbon(STREETS, PAVEMENT, 0xdedad0, -3), ribbon(STREETS, 0.3, 0xf6f4ee, -2),
-      ribbon(STREETS.filter(isLane), 0, 0x565f69, -1, true), ribbon(STREETS.filter(x => !isLane(x)), 0, 0x8d8f8f, -0.9), dashes());
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xe6d7bf, depthWrite: false }));
+    ground.renderOrder = -5; ground.receiveShadow = true;
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1200, 150).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x7fbdbb, depthWrite: false }));
+    sea.position.z = -255; sea.renderOrder = -4;
+    s.add(ground, sea, ribbon(STREETS, PAVEMENT, 0xeee3d0, -3), ribbon(STREETS, 0.3, 0xfbf7ee, -2),
+      ribbon(STREETS.filter(isLane), 0, 0x545862, -1, true), ribbon(STREETS.filter(x => !isLane(x)), 0, 0xa19d9a, -0.9), dashes());
 
-    const greys = [0xb4b7b9, 0xa7abae, 0xc0c1bf, 0x9da2a6];
-    buildings().forEach((b, i) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), new THREE.MeshLambertMaterial({ color: greys[i % 4], transparent: true }));
-      m.position.set(b.x, b.h / 2, b.z); m.rotation.y = -b.angle;
-      m.castShadow = m.receiveShadow = true;
-      this.blocks.push(m); s.add(m);
+    // Each building is one mesh, so it can become see-through. One extra mesh makes all the shadows.
+    const paint = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const shapes = BUILDINGS.map(makeBuilding);
+    BUILDINGS.forEach((b, i) => {
+      const mesh = new THREE.Mesh(shapes[i], paint.clone());
+      mesh.receiveShadow = true;
+      this.blocks.push({ b, mesh }); s.add(mesh);
     });
+    const landmarks = new THREE.Mesh(mergeGeometries([makeLandmarks(), makeFar()]), paint);
+    landmarks.receiveShadow = true;
+    const caster = new THREE.Mesh(mergeGeometries([...shapes, landmarks.geometry]), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
+    caster.castShadow = true;
+    s.add(landmarks, caster, makePalms(), makeLamps(), makeSigns(), new THREE.Mesh(makeSkyline(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide })));
+
+    this.sky = new THREE.Mesh(makeSky(SKY), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.BackSide, depthWrite: false }));
+    this.sky.renderOrder = -9;
+    s.add(this.sky);
+
+    // Nothing but the bike moves, so the shadows are drawn once. The bike has its own simple shadow.
+    this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = true;
+    this.shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3d3238, transparent: true, opacity: 0.4, depthWrite: false }));
+    this.shadow.renderOrder = -0.4;
+    s.add(this.shadow);
 
     const light = new THREE.MeshBasicMaterial({ color: 0xf07a2e, transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide, fog: false });
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 34, 28, 1, true), light);
@@ -142,7 +168,7 @@ export class CityScene {
   resetCamera() { this.yaw = null; }
 
   private fit() {
-    const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1, ratio = Math.min(devicePixelRatio || 1, 2);
+    const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1, ratio = Math.min(devicePixelRatio || 1, 2) * this.sharp;
     const size = `${w} ${h} ${ratio}`;
     if (size === this.size) return;
     this.size = size;
@@ -152,8 +178,19 @@ export class CityScene {
     this.portrait = w < h;
   }
 
-  draw(p: Pose, g: Goal, dt: number) {
+  private keepUp(dt: number) {
+    const p = this.pace;
+    if (dt <= 0 || document.hidden) return;
+    p.frames++; p.time += dt;
+    if (p.time < 1.5) return;
+    if (p.frames / p.time < 45 && this.sharp > 0.5) this.sharp *= 0.8;
+    p.frames = p.time = 0;
+  }
+
+  draw(p: Pose, g: Goal, dt: number, intro = false) {
+    this.keepUp(dt);
     this.fit();
+    this.clock += this.calm() ? 0 : dt;
     const { root, lean } = this.bike;
     root.position.set(p.x, 0, p.z); root.rotation.y = -p.heading;
     lean.rotation.z = -p.steer * 0.42 * Math.min(1, p.speed / 8);
@@ -164,32 +201,48 @@ export class CityScene {
     this.arrow.position.x = p.x; this.arrow.position.z = p.z;
     this.arrow.rotation.y = -Math.atan2(g.x - p.x, -(g.z - p.z));
 
+    this.gate.visible = this.arrow.visible = !intro;
+    const flat = this.shadow, shade = inShade(p.x, p.z);
+    flat.position.set(p.x - SUN.x / SUN.y * 0.45, 0, p.z - SUN.z / SUN.y * 0.45);
+    flat.rotation.y = -p.heading; flat.scale.set(shade ? 0.5 : 0.65, 1, 1.25);
+    flat.material.opacity += ((shade ? 0.25 : 0.42) - flat.material.opacity) * (1 - Math.exp(-8 * dt));
+    if (intro) return this.view();
+
     this.yaw = this.yaw === null ? p.heading : wrap(this.yaw + wrap(p.heading - this.yaw) * (1 - Math.exp(-3.4 * dt)));
-    const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), back = this.portrait ? 13 : 11.5, up = this.portrait ? 13.5 : 10.5, ahead = this.portrait ? 11 : 8.5;
+    const fx = Math.sin(this.yaw), fz = -Math.cos(this.yaw), back = this.portrait ? 13.5 : 12.5, up = this.portrait ? 12 : 9, ahead = this.portrait ? 13 : 11;
     this.camera.position.set(p.x - fx * back, up, p.z - fz * back);
-    this.camera.lookAt(p.x + fx * ahead, 0.5, p.z + fz * ahead);
+    this.camera.lookAt(p.x + fx * ahead, 0.8, p.z + fz * ahead);
     const base = this.portrait ? 60 : 50, fov = base + (this.calm() ? 0 : 6 * Math.min(1, p.speed / MAX_SPEED));
     this.camera.fov = this.camera.fov + (fov - this.camera.fov) * (1 - Math.exp(-3 * dt));
     this.camera.updateProjectionMatrix();
 
+    this.sky.position.copy(this.camera.position);
     this.fade(p, fx, fz, dt);
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  /** A slow look over the souq towards the bay, behind the start card. */
+  private view() {
+    const sway = Math.sin(this.clock * 0.12) * 16;
+    this.camera.position.set(38 + sway, 26, 74); this.camera.lookAt(8 + sway * 0.4, 5, -40);
+    this.camera.fov = this.portrait ? 62 : 48; this.camera.updateProjectionMatrix();
+    this.sky.position.copy(this.camera.position);
+    for (const { mesh } of this.blocks) { const m = mesh.material; if (m.transparent) { m.opacity = 1; m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide; m.needsUpdate = true; } }
     this.renderer.render(this.scene, this.camera);
   }
 
   /** Buildings between the camera and the road around the bike become see-through. */
   private fade(p: Pose, fx: number, fz: number, dt: number) {
-    const hidden = new Set<THREE.Object3D>(), eye = this.camera.position, to = new THREE.Vector3();
-    for (const [ahead, side] of [[0, 0], [7, 0], [3, 3.5], [3, -3.5]]) {
-      to.set(p.x + fx * ahead - fz * side, 1, p.z + fz * ahead + fx * side).sub(eye);
-      this.ray.far = to.length();
-      this.ray.set(eye, to.normalize());
-      for (const hit of this.ray.intersectObjects(this.blocks, false)) hidden.add(hit.object);
-    }
-    for (const b of this.blocks) {
-      // The camera can be inside a tall building, where a ray does not always hit.
-      const m = b.material, inside = b.geometry.parameters.height > eye.y - 2 && Math.hypot(b.position.x - eye.x, b.position.z - eye.z) < 11;
-      m.opacity += ((hidden.has(b) || inside ? 0.2 : 1) - m.opacity) * (1 - Math.exp(-9 * dt));
-      m.depthWrite = m.opacity > 0.95;
+    const eye = this.camera.position;
+    const look = [[0, 0], [7, 0], [13, 0], [3, 3], [3, -3]].map(([ahead, side]) => [p.x + fx * ahead - fz * side, p.z + fz * ahead + fx * side]);
+    for (const { b, mesh } of this.blocks) {
+      // Where the line of sight leaves the building, it is lowest. Is it under the roof there?
+      const hides = look.some(([x, z]) => { const t = meets(b, x, z, eye.x, eye.z); return t <= 1 && 1 + (eye.y - 1) * t < b.height + 0.6; });
+      const m = mesh.material;
+      m.opacity += ((hides ? 0.14 : 1) - m.opacity) * (1 - Math.exp(-9 * dt));
+      if (m.opacity > 0.985) m.opacity = 1;
+      const clear = m.opacity < 1;
+      if (clear !== m.transparent) { m.transparent = clear; m.depthWrite = !clear; m.side = clear ? THREE.FrontSide : THREE.DoubleSide; m.needsUpdate = true; }
     }
   }
 }

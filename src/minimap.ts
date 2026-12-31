@@ -3,8 +3,8 @@ import { isLane, STREETS } from "./world";
 
 /** A small map with north at the top. */
 export function makeMap(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext("2d")!, W = canvas.width, H = canvas.height, scale = 1.12;
-  const X = (x: number) => W / 2 + x * scale, Z = (z: number) => H / 2 + (z - 2) * scale;
+  const ctx = canvas.getContext("2d")!, W = canvas.width, H = canvas.height, scale = 1.04;
+  const X = (x: number) => W / 2 + x * scale, Z = (z: number) => H / 2 + z * scale;
   const dot = (x: number, z: number, r: number, color: string) => {
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(x), Z(z), r, 0, Math.PI * 2); ctx.fill();
   };
