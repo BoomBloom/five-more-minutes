@@ -7,7 +7,7 @@ body { background: #f5e6d3; color: #23272b; font: 17px/1.5 system-ui, sans-serif
 
 #hud { position: absolute; inset: 0; pointer-events: none;
   padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 14px max(16px, env(safe-area-inset-left)); }
-.times { float: left; max-width: calc(100% - 175px); padding: 8px 16px; border-radius: 12px; background: #ffffffe6; }
+.times { float: inline-start; max-width: calc(100% - 175px); padding: 8px 16px; border-radius: 12px; background: #ffffffe6; }
 .times span { display: block; font-variant-numeric: tabular-nums; }
 #time { font-size: 32px; font-weight: 700; line-height: 1.15; }
 #info { font-size: 15px; font-weight: 600; }
@@ -16,15 +16,26 @@ body { background: #f5e6d3; color: #23272b; font: 17px/1.5 system-ui, sans-serif
 #energy { margin-top: 6px; font-size: 14px; }
 .bar { height: 9px; border-radius: 9px; background: #dfe4e7; overflow: hidden; }
 .bar i { display: block; height: 100%; background: #2f6d8f; transform-origin: left; }
+[dir=rtl] #time { text-align: right; }
+[dir=rtl] .bar i { transform-origin: right; }
 .sun .bar i { background: #d98a12; }
 #toast { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; width: max-content; max-width: min(460px, calc(100% - 32px));
   padding: 10px 18px; border-radius: 12px; background: #23272be6; color: #fff; text-align: center; }
-.corner { float: right; display: grid; justify-items: end; gap: 10px; }
+.corner { float: inline-end; display: grid; justify-items: end; gap: 10px; }
+.tools { display: flex; gap: 8px; }
+.sound { display: grid; place-items: center; width: 48px; padding: 0; }
+.sound svg { width: 26px; fill: currentColor; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.sound .wave { fill: none; } .sound .cross, .sound.off .wave { display: none; } .sound.off .cross { display: inline; }
+#ready h1 { font-size: 25px; line-height: 1.5; }
+#ready .tools { float: inline-end; margin-block: -6px 4px; }
+#ready .tools button { margin: 0; }
+#ready .tools #language { width: auto; padding-inline: 14px; }
+#ready .tools .sound { display: grid; width: 48px; }
 #map { width: 150px; height: 135px; border-radius: 12px; background: #ffffffd9; }
 .corner small { margin-top: -6px; padding: 0 6px; border-radius: 6px; background: #ffffffb3; font-size: 10px; line-height: 1.6; }
 .card .credit { margin: 14px 0 0; font-size: 13px; line-height: 1.4; color: #4b5258; }
 .credit a { color: #14466e; }
-.sides { display: none; position: absolute; inset: auto 0 max(22px, env(safe-area-inset-bottom)); justify-content: space-between; padding: 0 28px; }
+.sides { direction: ltr; display: none; position: absolute; inset: auto 0 max(22px, env(safe-area-inset-bottom)); justify-content: space-between; padding: 0 28px; }
 .sides span { padding: 6px 18px; border-radius: 99px; background: #ffffffb3; font-weight: 600; }
 
 button { font: inherit; font-weight: 650; padding: 12px 24px; min-height: 48px; border: 0; border-radius: 12px;
@@ -47,18 +58,18 @@ button.quiet, #pause { background: #fff; color: #23272b; box-shadow: inset 0 0 0
 kbd { display: inline-block; min-width: 28px; padding: 1px 7px; text-align: center; font: inherit; font-size: 15px; border-radius: 6px; background: #e6eaed; box-shadow: 0 2px 0 #b9c1c7; }
 
 .card:focus { outline: none; }
-.bubble { padding: 12px 16px; border-radius: 4px 16px 16px; background: #e3eff0; }
+.bubble { padding: 12px 16px; border-radius: 16px; border-start-start-radius: 4px; background: #e3eff0; }
 #answers { display: grid; gap: 10px; }
 #answers button { margin: 0; }
 .goals li { line-height: 1.6; }
 .sunny { padding: 1px 7px; border-radius: 6px; background: #f3d9a0; }
 .shady { padding: 1px 7px; border-radius: 6px; background: #4d5a68; color: #fff; }
 #made { display: block; padding: 14px; text-align: center; color: #14466e; }
-.choice { text-align: left; background: #fff; color: #23272b; box-shadow: inset 0 0 0 1.5px #8a9299; }
+.choice { text-align: start; background: #fff; color: #23272b; box-shadow: inset 0 0 0 1.5px #8a9299; }
 .choice small { display: block; font-size: 14px; font-weight: 400; color: #4b5258; }
 .clock { font-size: 34px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 #lines { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin-bottom: 16px; padding: 12px 0; border-block: 1.5px dashed #b9c1c7; font-variant-numeric: tabular-nums; }
-#lines dd { margin: 0; text-align: right; font-weight: 650; }
+#lines dd { margin: 0; text-align: end; font-weight: 650; }
 blockquote { margin: 0 0 12px; line-height: 1.35; }
 blockquote span { display: block; color: #b8440f; letter-spacing: 2px; }
 
@@ -73,6 +84,8 @@ blockquote span { display: block; color: #b8440f; letter-spacing: 2px; }
   #toast { bottom: max(76px, calc(env(safe-area-inset-bottom) + 60px)); }
 }
 @media (max-width: 520px) {
+  /* The sound button is also beside the pause button. */
+  #ready .tools .sound { display: none; }
   #map { width: 112px; height: 101px; }
   #time { font-size: 27px; }
 }

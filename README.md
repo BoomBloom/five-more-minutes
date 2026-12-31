@@ -2,13 +2,15 @@
 
 A small 3D browser game about a food delivery rider. The game is set in Doha. Speed alone will not win: the rider has to balance money, rating and energy.
 
-**This is stage 4: the Doha look.** You have three minutes, up to five orders and three goals: earn QAR 50, keep a rating of 4.75, and finish with 20 energy. Wide roads are quick but sunny, and the sun costs energy. Narrow lanes are shaded but slower. On the way you meet late kitchens, a wrong map pin and a door with no parking.
+You have three minutes, up to five orders and three goals: earn QAR 50, keep a rating of 4.75, and finish with 20 energy. Wide roads are quick but sunny, and the sun costs energy. Narrow lanes are shaded but slower. On the way you meet late kitchens, a wrong map pin and a door with no parking.
 
 The streets and buildings are the real ones around Msheireb and Souq Waqif, at about one third of their size and simplified. You can pass Al Koot Fort, the Souq Waqif mosque and the Fanar, with the towers of West Bay across the water. The restaurants are invented.
 
 ## Play it
 
-**[Play in your browser](https://boombloom.github.io/five-more-minutes/)**, on a computer or a phone. Nothing to install.
+**[Play in your browser](https://boombloom.github.io/five-more-minutes/)**, on a computer or a phone. Nothing to install. It speaks English and Arabic: [open it in Arabic](https://boombloom.github.io/five-more-minutes/?lang=ar).
+
+**[How this game was made](https://boombloom.github.io/five-more-minutes/how/)**: the problem, the decisions, what testing changed, and what is not proven yet.
 
 To run it yourself, you need [Node.js](https://nodejs.org) 22 or newer.
 
@@ -24,6 +26,7 @@ Then open the address it shows. To try it on a phone, run `npm run phone` and op
 | Steer | Left and right arrows, or A and D | Hold the left or right side |
 | Brake | Space, or down arrow | Hold both sides |
 | Pause | P or Escape | Pause button |
+| Sound on or off | M, or the speaker button | Speaker button |
 
 ## The tests with people
 
@@ -48,7 +51,7 @@ The idea and the design decisions are by Mohannad Abuimeish. AI tools wrote the 
 
 ## For developers
 
-TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/shift.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`, `src/city.ts`, `src/signs.ts`), so they can be tested alone.
+TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/shift.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`, `src/city.ts`, `src/signs.ts`) or the sound (`src/sound.ts`), so they can be tested alone. Every text, in both languages, is in `src/messages.ts`.
 
 ```bash
 npm test

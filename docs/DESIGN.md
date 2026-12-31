@@ -1,6 +1,6 @@
 # Five More Minutes: plan for the first version
 
-**31 December 2026. Status: approved by Mohannad. Stages 1 to 4 are built. They still need their tests with real people.**
+**31 December 2026. Status: approved by Mohannad. All five stages are built. They still need their tests with real people.**
 
 Ideas, sources and history are in BRAINSTORM.md (kept outside this project). "My call" marks a choice Claude made that Mohannad can change.
 
@@ -136,6 +136,8 @@ It looks like a delivery app receipt and can be saved as a picture.
 - **Walls:** touching one slows you down. It never ends the game.
 - **Screen:** time, money, rating and energy at the top. Problems appear as phone messages.
 - **Languages:** English first, then Arabic in stage 5. Mohannad writes or approves the Arabic.
+- **Arabic, built in stage 5:** the whole screen turns to right to left. "Left" and "Right" stay on their real sides. Claude wrote the first draft, including the name خمس دقايق بس. Mohannad still has to approve it.
+- **Sound, built in stage 5:** engine, tyres, street noise and short signals, all made by code. A speaker button and the M key turn it off.
 - **Device:** computer first. Phone steering is tried in stage 1.
 - **Comfort:** a pause button, a mute button, and no flashing or strong camera shake.
 

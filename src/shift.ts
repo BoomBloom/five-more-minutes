@@ -24,7 +24,9 @@ const DELIVERY_ENERGY = 12, SUN_PER_SECOND = 0.4, WATER = 10;
 export type Choice = "trust" | "message" | "leave" | "call" | "search" | "door" | "legal";
 export const CHOICES: Record<Problem, Choice[]> = { late: ["trust", "message", "leave"], pin: ["call", "search"], park: ["door", "legal"] };
 
-export interface Review { text: string; stars: number }
+/** Customer reviews, the ones that say most first. The words are in messages.ts. */
+const REVIEWS = ["lost", "waited", "told", "called", "parked", "hot", "quick"] as const;
+export interface Review { key: typeof REVIEWS[number]; stars: number }
 export interface Shift {
   phase: "collect" | "deliver" | "choice" | "over";
   number: number;          // how many orders were finished or left
@@ -73,16 +75,16 @@ export function rideOn(s: Shift, x: number, z: number, shade: boolean, dt: numbe
     return s.phase === "choice" ? "choice" : "collected";
   }
   if (what === "pin" || what === "park") { s.phase = "choice"; return "choice"; }
-  handOver(s, s.told ? "Told me the kitchen was late. Food was hot." : s.complaint ? "Long wait, and nobody told me why." : s.number % 2 ? "Quick and friendly." : "Food was hot. Thank you!");
+  handOver(s, s.told ? "told" : s.complaint ? "waited" : s.number % 2 ? "quick" : "hot");
   giveWater(s, s.told);
   next(s);
   return s.ended ? "over" : "delivered";
 }
 
-function handOver(s: Shift, text: string) {
+function handOver(s: Shift, key: Review["key"]) {
   s.money += PAY; s.delivered++;
   s.rating = Math.min(5, s.rating + (s.complaint ? COMPLAINT : GOOD));
-  s.reviews.push({ text, stars: s.complaint ? 2 : 5 });
+  s.reviews.push({ key, stars: s.complaint ? 2 : 5 });
   spend(s, 0, DELIVERY_ENERGY);
 }
 
@@ -118,7 +120,7 @@ export function choose(s: Shift, choice: Choice): Result | null {
   spend(s, cost);
   if (s.ended) return result(cost, good);
   if (choice === "door" && !good) { s.money -= FINE; s.fines += FINE; }
-  handOver(s, s.complaint ? "The rider could not find me for a long time." : choice === "call" ? "The map was wrong, so they called me. Easy." : choice === "legal" ? "Polite, and careful with the parking." : "Quick and friendly.");
+  handOver(s, s.complaint ? "lost" : choice === "call" ? "called" : choice === "legal" ? "parked" : "quick");
   giveWater(s, choice === "call");
   next(s);
   return result(cost, good, true);
@@ -127,5 +129,5 @@ export function choose(s: Shift, choice: Choice): Result | null {
 /** Up to three reviews for the receipt: complaints first, then the ones that explain most. */
 export const bestReviews = (s: Shift): Review[] => {
   const seen = new Set<string>();
-  return [...s.reviews].sort((a, b) => a.stars - b.stars || b.text.length - a.text.length).filter(r => !seen.has(r.text) && seen.add(r.text)).slice(0, 3);
+  return [...s.reviews].sort((a, b) => a.stars - b.stars || REVIEWS.indexOf(a.key) - REVIEWS.indexOf(b.key)).filter(r => !seen.has(r.key) && seen.add(r.key)).slice(0, 3);
 };

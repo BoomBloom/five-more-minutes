@@ -105,6 +105,6 @@ test("one star for each goal, and complaints come first on the receipt", () => {
   expect(stars(s)).toEqual({ money: false, rating: true, energy: true });
   Object.assign(s, { money: 50, rating: 4.7499999999, energy: 19.9 });
   expect(stars(s)).toEqual({ money: true, rating: true, energy: false });
-  s.reviews = [{ text: "a", stars: 5 }, { text: "bbb", stars: 5 }, { text: "bbb", stars: 5 }, { text: "bad", stars: 2 }, { text: "cc", stars: 5 }];
-  expect(bestReviews(s).map(r => r.text)).toEqual(["bad", "bbb", "cc"]);
+  s.reviews = [{ key: "quick", stars: 5 }, { key: "told", stars: 5 }, { key: "told", stars: 5 }, { key: "lost", stars: 2 }, { key: "parked", stars: 5 }];
+  expect(bestReviews(s).map(r => r.key)).toEqual(["lost", "told", "parked"]);
 });

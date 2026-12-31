@@ -15,7 +15,7 @@
 
     <div id="hud" hidden>
       <div class="times">
-        <span id="time">0:00.0</span>
+        <span id="time" dir="ltr">0:00.0</span>
         <span id="info"></span>
         <span id="purse"></span>
         <div id="energy" hidden>
@@ -24,40 +24,41 @@
         </div>
       </div>
       <div class="corner">
-        <button id="pause" type="button">Pause</button>
+        <div class="tools"><button type="button" class="sound quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button><button id="pause" type="button" data-t="pause">Pause</button></div>
         <canvas id="map" width="300" height="270" aria-hidden="true"></canvas>
-        <small>© OpenStreetMap contributors</small>
+        <small dir="ltr">© OpenStreetMap contributors</small>
       </div>
       <p id="toast" role="status" hidden></p>
-      <div class="sides" aria-hidden="true"><span>Left</span><span>Right</span></div>
+      <div class="sides" aria-hidden="true"><span data-t="left">Left</span><span data-t="right">Right</span></div>
     </div>
 
     <section id="ready" class="card">
-      <h1>Five More Minutes</h1>
-      <p>You deliver food by motorbike. The bike moves by itself, you steer it. You have three minutes.</p>
+      <div class="tools"><button id="language" type="button" class="quiet">العربية</button><button type="button" class="sound quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button></div>
+      <h1 data-t="title">Five More Minutes</h1>
+      <p data-t="intro">You deliver food by motorbike. The bike moves by itself, you steer it. You have three minutes.</p>
       <ul class="goals">
-        <li>★ Earn QAR 50</li>
-        <li>★ Keep your rating at 4.75 or higher</li>
-        <li>★ Finish with 20 energy or more</li>
+        <li data-t="g1">★ Earn QAR 50</li>
+        <li data-t="g2">★ Keep your rating at 4.75 or higher</li>
+        <li data-t="g3">★ Finish with 20 energy or more</li>
       </ul>
-      <p><b class="sunny">Wide roads</b> are quick, but the sun costs energy. <b class="shady">Dark lanes</b> are shaded, but take longer.</p>
+      <p data-t="roads"><b class="sunny">Wide roads</b> are quick, but the sun costs energy. <b class="shady">Dark lanes</b> are shaded, but take longer.</p>
       <ul class="keys">
-        <li><b>Steer</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></li>
-        <li><b>Brake</b> <kbd>Space</kbd> or <kbd>↓</kbd></li>
+        <li><b data-t="steer">Steer</b> <span dir="ltr"><kbd>←</kbd> <kbd>→</kbd></span> <span data-t="or">or</span> <span dir="ltr"><kbd>A</kbd> <kbd>D</kbd></span></li>
+        <li><b data-t="brake">Brake</b> <kbd>Space</kbd> <span data-t="or">or</span> <kbd>↓</kbd></li>
       </ul>
       <ul class="thumbs">
-        <li><b>Steer</b> hold the left or right side</li>
-        <li><b>Brake</b> hold both sides</li>
+        <li><b data-t="steer">Steer</b> <span data-t="steerThumb">hold the left or right side</span></li>
+        <li><b data-t="brake">Brake</b> <span data-t="brakeThumb">hold both sides</span></li>
       </ul>
-      <button id="start" type="button">Start the shift</button>
-      <button id="practice" type="button" class="quiet">Just ride a lap</button>
-      <p class="credit">Real streets and buildings of Msheireb and Souq Waqif in Doha. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+      <button id="start" type="button" data-t="start">Start the shift</button>
+      <button id="practice" type="button" class="quiet" data-t="practice">Just ride a lap</button>
+      <p class="credit" data-t="credit">Real streets and buildings of Msheireb and Souq Waqif in Doha. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
     </section>
 
     <section id="paused" class="card" hidden>
-      <h2>Paused</h2>
-      <button id="resume" type="button">Keep riding</button>
-      <button id="restart" type="button" class="quiet">Start again</button>
+      <h2 data-t="paused">Paused</h2>
+      <button id="resume" type="button" data-t="resume">Keep riding</button>
+      <button id="restart" type="button" class="quiet" data-t="restart">Start again</button>
     </section>
 
     <section id="choice" class="card" hidden tabindex="-1" aria-labelledby="choice-title">
@@ -70,38 +71,38 @@
       <h2 id="news-title"></h2>
       <p id="news-clock" class="clock"></p>
       <p id="news-text"></p>
-      <button id="go" type="button">Ride on</button>
+      <button id="go" type="button" data-t="go">Ride on</button>
     </section>
 
     <section id="receipt" class="card" hidden>
-      <h2>Shift receipt</h2>
+      <h2 data-t="receipt">Shift receipt</h2>
       <p id="ended"></p>
       <ul id="goals" class="goals"></ul>
       <dl id="lines"></dl>
       <div id="reviews"></div>
-      <button id="more" type="button">One more shift</button>
-      <button id="keep" type="button" class="quiet">Save as a picture</button>
-      <a id="made" href="https://github.com/BoomBloom/five-more-minutes#readme" target="_blank" rel="noopener">How this game was made</a>
-      <button id="back" type="button" class="quiet">Back to the start</button>
+      <button id="more" type="button" data-t="more">One more shift</button>
+      <button id="keep" type="button" class="quiet" data-t="keep">Save as a picture</button>
+      <a id="made" href="./how/" target="_blank" rel="noopener" data-t="made">How this game was made</a>
+      <button id="back" type="button" class="quiet" data-t="back">Back to the start</button>
     </section>
 
     <section id="end" class="card" hidden>
       <h2 id="end-time"></h2>
       <p id="end-note"></p>
-      <button id="again" type="button">Another lap</button>
-      <button id="stop" type="button" class="quiet">I'm finished</button>
+      <button id="again" type="button" data-t="again">Another lap</button>
+      <button id="stop" type="button" class="quiet" data-t="stop">I'm finished</button>
     </section>
 
     <section id="summary" class="card" hidden>
-      <h2>Thank you for riding</h2>
+      <h2 data-t="thanks">Thank you for riding</h2>
       <p id="summary-note"></p>
-      <ol id="laps"></ol>
-      <button id="next" type="button">Next person</button>
+      <ol id="laps" dir="ltr"></ol>
+      <button id="next" type="button" data-t="next">Next person</button>
     </section>
 
     <section id="broken" class="card" hidden>
-      <h2>The game cannot start here</h2>
-      <p>This browser cannot draw 3D pictures. Please try a newer browser, or turn on hardware acceleration in its settings.</p>
+      <h2 data-t="broken">The game cannot start here</h2>
+      <p data-t="brokenText">This browser cannot draw 3D pictures. Please try a newer browser, or turn on hardware acceleration in its settings.</p>
     </section>
   </main>
   <script type="module" src="/src/main.ts"></script>

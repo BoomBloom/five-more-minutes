@@ -1,16 +1,12 @@
 import * as THREE from "three";
+import { ARABIC } from "./messages";
 import { Paint } from "./paint";
 import { ORDERS } from "./shift";
 import { nearest, type Point, STREETS } from "./world";
 
 // Signs in Arabic and English: the names of the streets, and the four restaurants of the game.
 
-const RESTAURANTS: Record<string, { arabic: string; cloth: number }> = {
-  "Corner bakery": { arabic: "مخبز الزاوية", cloth: 0xc98a2f },
-  "Noodle kitchen": { arabic: "مطبخ النودلز", cloth: 0xb24a3c },
-  "Market grill": { arabic: "مشويات السوق", cloth: 0x7d4a63 },
-  "Juice bar": { arabic: "ركن العصير", cloth: 0x3a9a96 },
-};
+const CLOTH: Record<string, number> = { "Corner bakery": 0xc98a2f, "Noodle kitchen": 0xb24a3c, "Market grill": 0x7d4a63, "Juice bar": 0x3a9a96 };
 
 interface Board { x: number; z: number; /** Direction the front looks in. */ nx: number; nz: number; w: number; h: number; y: number; row: number }
 
@@ -39,13 +35,13 @@ export function makeSigns(): THREE.Group {
   for (const o of ORDERS) {
     if (done.has(o.restaurant)) continue;
     done.add(o.restaurant);
-    const look = RESTAURANTS[o.restaurant], row = texts.push({ arabic: look.arabic, english: o.restaurant, back: `#${look.cloth.toString(16).padStart(6, "0")}` }) - 1;
+    const cloth = CLOTH[o.restaurant], row = texts.push({ arabic: ARABIC[o.restaurant], english: o.restaurant, back: `#${cloth.toString(16).padStart(6, "0")}` }) - 1;
     const near = nearest(o.from.x, o.from.z), street = STREETS.find(s => s.name === o.fromStreet)!;
     const middle = street.width / 2 - near.edge, mx = o.from.x + near.inX * middle, mz = o.from.z + near.inZ * middle;
     for (const side of [1, -1]) {
       const nx = near.alongZ * side, nz = -near.alongX * side, r = street.width / 2 + 0.95, x = mx - nx * r, z = mz - nz * r;
       if (!clear({ x, z }, 0.8) && side === 1) continue;
-      stall(x, z, nx, nz, look.cloth);
+      stall(x, z, nx, nz, cloth);
       boards.push({ x: x + nx * 0.72, z: z + nz * 0.72, nx, nz, w: 4.4, h: 1.1, y: 2.75, row });
       // Two more above the pavement, so riders see them from both directions.
       for (const way of [1, -1]) boards.push({ x: x + nx * 1.3 + nz * way * 0.05, z: z + nz * 1.3 - nx * way * 0.05, nx: nz * way, nz: -nx * way, w: 3.4, h: 0.85, y: 4, row });

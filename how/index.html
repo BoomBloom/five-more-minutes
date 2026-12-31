@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5e6d3">
+  <meta name="description" content="How Five More Minutes was made: the problem, the decisions, what testing changed, and what is not proven yet.">
+  <title>How Five More Minutes was made</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./how.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>How Five More Minutes was made</h1>
+      <p class="lead">A three-minute browser game about a food delivery rider in Doha. Being fast is not enough: you also have to keep customers happy and stay out of the sun.</p>
+      <p class="lead"><b>The idea and the decisions are by Mohannad Abuimeish. AI tools wrote the code.</b></p>
+      <p class="links"><a class="button" href="../">Play the game</a> <a href="https://github.com/BoomBloom/five-more-minutes">See the project on GitHub</a></p>
+    </div>
+    <img src="./souq.jpg" width="1280" height="800" alt="The game: a motorbike with an orange delivery box rides through a lane in Souq Waqif, between mud walls with wooden beams and striped cloth.">
+  </header>
+
+  <main class="wrap">
+    <dl class="facts">
+      <div><dt>What</dt><dd>Personal project, December 2026</dd></div>
+      <div><dt>Mohannad</dt><dd>Idea, goals, choices, playing and approving each stage</dd></div>
+      <div><dt>AI tools</dt><dd>Claude wrote the code, the plan and this page. ChatGPT and Gemini gave advice on the plan</dd></div>
+      <div><dt>Status</dt><dd>Playable. Not yet tested with a group of people</dd></div>
+    </dl>
+
+    <h2>The problem</h2>
+    <p>Delivery riders are blamed for delays they did not cause. The game puts the player in that position. Each problem in it comes from published reports. <b>No rider was interviewed for this project.</b></p>
+    <div class="scroll"><table>
+      <thead><tr><th>In the game</th><th>Where it comes from</th><th>How strong</th></tr></thead>
+      <tbody>
+        <tr><td>"Five more minutes": the food is not ready, wait outside</td><td><a href="https://dohanews.co/the-true-cost-of-lunch-delivery-riders-urge-protection-from-scorching-summer-heat/">Doha News, 2022</a></td><td>Interviews with riders in Doha</td></tr>
+        <tr><td>The sun costs energy, shade is slower</td><td>The same article, and <a href="https://www.qatar-tribune.com/article/179057/latest-news/labour-ministry-announces-suspension-of-delivery-motorcycle-operations-from-10am-to-330pm-from-june-1-to-sep-15/amp">Qatar's summer rules for motorbikes</a></td><td>Local</td></tr>
+        <tr><td>The map pin is wrong</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12990256/">Study with interviews from 2024</a></td><td>Ten riders, in India</td></tr>
+        <tr><td>Nowhere legal to park</td><td><a href="https://qspace.qu.edu.qa/handle/10576/68118?show=full">Study of riders in Qatar</a></td><td>Local</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>The main decisions</h2>
+    <ul>
+      <li><b>Balance, not speed.</b> A player needs money, a good rating and enough energy. With speed as the only goal, it would be an ordinary racing game.</li>
+      <li><b>Three minutes.</b> Short enough for a busy person to reach the end.</li>
+      <li><b>A link, not a download.</b> The game opens in a browser, on a computer or a phone.</li>
+      <li><b>Real streets, simple shapes.</b> The first wish was a realistic city. A clean model of Msheireb and Souq Waqif needs less artwork, and its long shadows show where the shade is.</li>
+      <li><b>Fun before beauty.</b> The first versions were grey boxes, so nobody spent time on a city before the riding felt right.</li>
+      <li><b>The rider is never the joke.</b> No real company names and no invented quotes from riders.</li>
+    </ul>
+    <div class="pair">
+      <figure><img src="./grey-boxes.jpg" width="1280" height="800" loading="lazy" alt="An early version with plain grey boxes along a dark street."><figcaption>Stage 3: the full rules, still in grey boxes</figcaption></figure>
+      <figure><img src="./doha.jpg" width="1280" height="800" loading="lazy" alt="The same game with real building shapes, palms, Arabic and English street signs and Al Koot Fort on the left."><figcaption>Stage 4: real street and building shapes, with Al Koot Fort on the left</figcaption></figure>
+    </div>
+
+    <h2>What testing changed</h2>
+    <p>Before each stage went live, simulated riders played it many times. They found problems that were easy to miss.</p>
+    <ol class="found">
+      <li><b>The bike wobbled.</b> Riders with slow reactions swung from side to side and scraped along walls. The steering was made gentler, and walls stopped pulling the bike along.</li>
+      <li><b>Leaving the customer was the best answer.</b> Dropping a late order was faster than waiting for it. The next restaurant was moved further away.</li>
+      <li><b>Shade won every time.</b> The shaded way was too quick, so there was nothing to decide. It was made slower, and the sun was made harder.</li>
+      <li><b>The real map broke the balance.</b> On the real streets, always riding in the sun won 42% of the time, up from 17%. The sun was made a little harder, but the result stayed at 42%. Mixing sun and shade is still much better.</li>
+    </ol>
+
+    <h2>Does one simple habit win?</h2>
+    <p>It should not. Eight kinds of robot rider played 12 shifts each on the real streets. This is how often each one got all three stars.</p>
+    <div class="scroll"><table class="numbers">
+      <thead><tr><th>Way of playing</th><th>All three stars</th></tr></thead>
+      <tbody>
+        <tr><td>Good rider, careful answers</td><td>100%</td></tr>
+        <tr><td>Average rider, mixes sun and shade</td><td>92%</td></tr>
+        <tr><td>Good rider, always stops at the door</td><td>58%</td></tr>
+        <tr><td>Average rider, always in the shade</td><td>42%</td></tr>
+        <tr><td>Average rider, always in the sun</td><td>42%</td></tr>
+        <tr><td>Good rider, leaves late orders</td><td>8%</td></tr>
+        <tr><td>Rushes everything</td><td>0%</td></tr>
+        <tr><td>Slow beginner</td><td>0%, but two stars</td></tr>
+      </tbody>
+    </table></div>
+    <p>These checks run again every time the game changes. If one habit starts to win, the new version is not published.</p>
+
+    <h2>What is not proven yet</h2>
+    <ul>
+      <li><b>Is it fun?</b> Robots cannot say. The plan asks for five people, and at least three of them should start another shift without being asked. This test has not happened.</li>
+      <li><b>Is it true to the job?</b> The problems come from reports, not from talking to riders. A rider may say something important is missing.</li>
+      <li><b>Is every choice hard?</b> Not yet. Messaging the customer is almost always the best answer to a late kitchen.</li>
+    </ul>
+
+    <h2>Credits</h2>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the Open Database License. Built with TypeScript, Three.js and Vite. The sounds are made by code, with no recordings.</p>
+    <p class="links"><a class="button" href="../">Play the game</a> <a href="https://github.com/BoomBloom/five-more-minutes/blob/main/docs/DESIGN.md">Read the full plan</a></p>
+  </main>
+</body>
+</html>
