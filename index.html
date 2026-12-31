@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#cfd6da">
-  <meta name="description" content="Five More Minutes: a small game about a food delivery rider. Stage 1, the riding test.">
+  <meta name="description" content="Five More Minutes: a small game about a food delivery rider.">
   <title>Five More Minutes</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/src/style.css">
@@ -17,6 +17,7 @@
       <div class="times">
         <span id="time">0:00.0</span>
         <span id="info"></span>
+        <span id="purse"></span>
       </div>
       <div class="corner">
         <button id="pause" type="button">Pause</button>
@@ -27,7 +28,7 @@
 
     <section id="ready" class="card">
       <h1>Five More Minutes</h1>
-      <p>Ride one lap. Follow the orange arrow to each light. The bike moves by itself, you steer it.</p>
+      <p>You deliver food by motorbike. Follow the arrow: collect the order, then bring it to the customer. The bike moves by itself, you steer it.</p>
       <ul class="keys">
         <li><b>Steer</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></li>
         <li><b>Brake</b> <kbd>Space</kbd> or <kbd>↓</kbd></li>
@@ -38,13 +39,37 @@
         <li><b>Brake</b> hold both sides</li>
       </ul>
       <p class="tip">Brake in a corner to turn tighter. Narrow lanes can be faster.</p>
-      <button id="start" type="button">Start riding</button>
+      <button id="start" type="button">Start a delivery</button>
+      <button id="practice" type="button" class="quiet">Just ride a lap</button>
     </section>
 
     <section id="paused" class="card" hidden>
       <h2>Paused</h2>
       <button id="resume" type="button">Keep riding</button>
-      <button id="restart" type="button" class="quiet">Start this lap again</button>
+      <button id="restart" type="button" class="quiet">Start again</button>
+    </section>
+
+    <section id="late" class="card" hidden tabindex="-1" aria-labelledby="late-from">
+      <h2 id="late-from"></h2>
+      <p class="bubble">Sorry, the food is not ready. Five more minutes! Please wait outside.</p>
+      <button id="trust" type="button" class="choice">Wait<small>It may be quick. It may not.</small></button>
+      <button id="message" type="button" class="choice">Message the customer, then wait<small>Takes 2 seconds more.</small></button>
+      <button id="leave" type="button" class="choice">Leave this order<small>No pay for it, and a small rating loss.</small></button>
+    </section>
+
+    <section id="news" class="card" hidden>
+      <h2 id="news-title"></h2>
+      <p id="news-clock" class="clock"></p>
+      <p id="news-text"></p>
+      <button id="go" type="button"></button>
+    </section>
+
+    <section id="receipt" class="card" hidden>
+      <h2>Delivered</h2>
+      <dl id="lines"></dl>
+      <blockquote><span id="stars"></span><span id="review"></span></blockquote>
+      <button id="more" type="button">Deliver again</button>
+      <button id="back" type="button" class="quiet">I'm finished</button>
     </section>
 
     <section id="end" class="card" hidden>

@@ -1,9 +1,12 @@
 import * as THREE from "three";
-import { buildings, GATES, PAVEMENT, STREETS, type Point } from "./world";
+import { buildings, PAVEMENT, STREETS, type Point } from "./world";
 import { MAX_SPEED, wrap } from "./bike";
 
 /** What the scene needs to know about the bike for one picture. */
 export interface Pose { x: number; z: number; heading: number; steer: number; speed: number }
+
+/** Where the player has to go, and the colour of its light. */
+export interface Goal extends Point { color: string }
 
 const SKY = 0xcfd6da;
 
@@ -86,6 +89,7 @@ export class CityScene {
   private blocks: THREE.Mesh<THREE.BoxGeometry, THREE.MeshLambertMaterial>[] = [];
   private gate = new THREE.Group();
   private arrow: THREE.Mesh;
+  private tints: THREE.Color[] = [];
   private ray = new THREE.Raycaster();
   private yaw: number | null = null;
   private portrait = false;
@@ -128,6 +132,7 @@ export class CityScene {
     const flat = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: false }).rotateX(-Math.PI / 2);
     this.arrow = new THREE.Mesh(flat, new THREE.MeshLambertMaterial({ color: 0xf07a2e, emissive: 0x7a2f08 }));
     this.arrow.position.y = 3.3;
+    this.tints = [light.color, ring.material.color, (this.arrow.material as THREE.MeshLambertMaterial).color, (this.arrow.material as THREE.MeshLambertMaterial).emissive];
     s.add(this.bike.root, this.gate, this.arrow);
   }
 
@@ -145,13 +150,14 @@ export class CityScene {
     this.portrait = w < h;
   }
 
-  draw(p: Pose, next: number, dt: number) {
+  draw(p: Pose, g: Goal, dt: number) {
     this.fit();
     const { root, lean } = this.bike;
     root.position.set(p.x, 0, p.z); root.rotation.y = -p.heading;
     lean.rotation.z = -p.steer * 0.42 * Math.min(1, p.speed / 8);
 
-    const g = GATES[Math.min(next, GATES.length - 1)];
+    this.tints.forEach(t => t.set(g.color));
+    this.tints[3].multiplyScalar(0.35);
     this.gate.position.set(g.x, 0, g.z);
     this.arrow.position.x = p.x; this.arrow.position.z = p.z;
     this.arrow.rotation.y = -Math.atan2(g.x - p.x, -(g.z - p.z));

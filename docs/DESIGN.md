@@ -1,6 +1,6 @@
 # Five More Minutes: plan for the first version
 
-**31 December 2026. Status: approved by Mohannad. Stage 1 is built and waiting for its test with five people.**
+**31 December 2026. Status: approved by Mohannad. Stages 1 and 2 are built. Both still need their tests with real people.**
 
 Ideas, sources and history are in BRAINSTORM.md (kept outside this project). "My call" marks a choice Claude made that Mohannad can change.
 

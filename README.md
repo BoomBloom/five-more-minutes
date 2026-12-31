@@ -2,7 +2,7 @@
 
 A small 3D browser game about a food delivery rider. The game is set in Doha. Speed alone will not win it: the rider has to balance money, rating and energy.
 
-**This is stage 1: only the riding.** Grey boxes, a motorbike, eight streets with three narrow shortcuts, and one lap. There are no deliveries yet. The question for this stage is simple: is the riding fun enough that people ask for another lap?
+**This is stage 2: one delivery.** Collect an order, deal with a kitchen that needs "five more minutes", bring the food to the customer and get paid. The city is still grey boxes on purpose. "Just ride a lap" from stage 1 is still there for the riding test.
 
 ## Play it
 
@@ -21,9 +21,12 @@ Then open the address it shows. To try it on a phone, run `npm run phone` and op
 | Brake | Space, or down arrow | Hold both sides |
 | Pause | P or Escape | Pause button |
 
-## The test
+## The tests with people
 
-Five people ride one lap each, with no help. At the end of the lap the game offers "Another lap" or "I'm finished". Stage 1 passes if four of the five choose another lap. The last screen shows how many laps each person rode.
+These have not happened yet. So far only automatic tests and simulated riders have played the game.
+
+- **Riding:** five people choose "Just ride a lap", with no help. It passes if four of the five then choose "Another lap". The last screen shows how many laps each person rode.
+- **One delivery:** a stranger chooses "Start a delivery" and finishes it without help.
 
 ## Who made it
 
@@ -31,7 +34,7 @@ The idea, the design decisions and the testing are by Mohannad Abuimeish. AI too
 
 ## For developers
 
-TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`), so they can be tested alone.
+TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/order.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`), so they can be tested alone.
 
 ```bash
 npm test
