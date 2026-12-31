@@ -8,6 +8,8 @@ export interface Bike {
   /** Smoothed steering, -1 left to 1 right. Also used to lean the bike. */
   steer: number;
   touching: boolean;
+  /** Seconds spent steering against a wall. */
+  push: number;
 }
 export interface Input { steer: number; brake: boolean }
 
@@ -16,9 +18,12 @@ const REVERSE_SPEED = 3;
 const RADIUS = 0.7;
 const TURN_SLOW = 2.7, TURN_FAST = 1.8;   // radians per second
 const BRAKE_TURN = 1.45;                  // braking tightens the corner
+const STEER_IN = 7, STEER_OUT = 14;         // eases into a turn, lets go quickly
+const PATIENCE = 0.5;                      // seconds a wall keeps turning a bike that is steered into it
+const STEADY = 4, STEADY_ANGLE = 0.45;     // how the bike settles along a street
 const GRIP = 7, BRAKE_GRIP = 2.4;         // lower grip lets the back slide out
 
-export const newBike = (): Bike => ({ x: START.x, z: START.z, heading: START.heading, vx: 0, vz: 0, steer: 0, touching: false });
+export const newBike = (): Bike => ({ x: START.x, z: START.z, heading: START.heading, vx: 0, vz: 0, steer: 0, touching: false, push: 0 });
 
 export const speed = (b: Bike) => Math.hypot(b.vx, b.vz);
 
@@ -27,7 +32,7 @@ export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** Move the bike by one small, fixed step of time. */
 export function step(b: Bike, input: Input, dt: number): void {
   const want = Math.max(-1, Math.min(1, input.steer));
-  b.steer += (want - b.steer) * (1 - Math.exp(-11 * dt));
+  b.steer += (want - b.steer) * (1 - Math.exp(-(want ? STEER_IN : STEER_OUT) * dt));
 
   let fx = Math.sin(b.heading), fz = -Math.cos(b.heading);
   let forward = b.vx * fx + b.vz * fz;
@@ -37,6 +42,14 @@ export function step(b: Bike, input: Input, dt: number): void {
   const bite = forward < -0.2 ? -0.6 : Math.max(0.4, Math.min(1, forward / 3));
   const tighter = input.brake && forward > 3 ? BRAKE_TURN : 1;
   b.heading = wrap(b.heading + b.steer * (TURN_SLOW + (TURN_FAST - TURN_SLOW) * fast) * bite * tighter * dt);
+
+  // Steady hands: when the player lets go, the bike settles along the street it is on.
+  if (!want && !input.brake && forward > 3) {
+    const s = nearest(b.x, b.z);
+    let off = wrap(Math.atan2(s.alongX, -s.alongZ) - b.heading);
+    if (Math.abs(off) > Math.PI / 2) off = wrap(off + Math.PI);
+    if (Math.abs(off) < STEADY_ANGLE) b.heading = wrap(b.heading + off * (1 - Math.exp(-STEADY * dt)));
+  }
 
   // Split the speed into along the bike and sideways. Tyres remove the sideways part.
   fx = Math.sin(b.heading); fz = -Math.cos(b.heading);
@@ -54,6 +67,7 @@ export function step(b: Bike, input: Input, dt: number): void {
   // Street edge: push back in, lose speed, and turn along the edge. Never stop dead.
   const n = nearest(b.x, b.z);
   b.touching = n.edge < RADIUS;
+  if (!b.touching) b.push = Math.max(0, b.push - dt);
   if (b.touching) {
     b.x += n.inX * (RADIUS - n.edge); b.z += n.inZ * (RADIUS - n.edge);
     const into = -(b.vx * n.inX + b.vz * n.inZ);
@@ -69,7 +83,10 @@ export function step(b: Bike, input: Input, dt: number): void {
       if (!input.brake) {
         // Aim slightly inwards, so the bike peels off instead of scraping along.
         const along = Math.atan2(ax + n.inX * 0.12, -(az + n.inZ * 0.12));
-        b.heading = wrap(b.heading + wrap(along - b.heading) * (1 - Math.exp(-5 * dt)));
+        const turn = wrap(along - b.heading);
+        // Someone who keeps steering the other way wants to turn round, so stop fighting them.
+        b.push = want * turn < 0 ? b.push + dt : 0;
+        if (b.push < PATIENCE) b.heading = wrap(b.heading + turn * (1 - Math.exp(-5 * dt)));
       }
     }
   }

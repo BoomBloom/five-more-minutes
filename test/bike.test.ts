@@ -40,12 +40,13 @@ test("never leaves the street and never gets lost, whatever the player does", ()
 });
 
 test("hitting a wall head-on never traps the bike", () => {
-  for (let i = 0; i < 32; i++) {
-    const b = { ...newBike(), heading: wrap(i * Math.PI / 16 + 0.01) };
+  for (let i = 0; i < 128; i++) {
+    const b = { ...newBike(), heading: wrap(i * Math.PI / 64 + 0.01) };
     ride(b, none, 4);
     const x = b.x, z = b.z;
-    ride(b, none, 2);
-    expect(Math.hypot(b.x - x, b.z - z), `heading ${i}`).toBeGreaterThan(8);
+    // Long enough to hit a wall in this time and still get away.
+    ride(b, none, 3);
+    expect(Math.hypot(b.x - x, b.z - z), `heading ${i}`).toBeGreaterThan(10);
   }
 });
 

@@ -31,6 +31,8 @@ export interface Near {
   edge: number;
   /** Direction towards the middle of the street. */
   inX: number; inZ: number;
+  /** Direction the street runs in. */
+  alongX: number; alongZ: number;
 }
 
 interface Segment { a: Point; dx: number; dz: number; len: number; half: number }
@@ -41,14 +43,14 @@ const SEGMENTS: Segment[] = STREETS.flatMap(s =>
   }));
 
 export function nearest(x: number, z: number): Near {
-  let best: Near = { edge: -Infinity, inX: 0, inZ: 0 };
+  let best: Near = { edge: -Infinity, inX: 0, inZ: 0, alongX: 1, alongZ: 0 };
   for (const s of SEGMENTS) {
     const px = x - s.a.x, pz = z - s.a.z;
     const t = Math.max(0, Math.min(s.len, px * s.dx + pz * s.dz));
     const ox = s.a.x + s.dx * t - x, oz = s.a.z + s.dz * t - z;
     const d = Math.hypot(ox, oz), edge = s.half - d;
     if (edge > best.edge) {
-      best = { edge, inX: d ? ox / d : 0, inZ: d ? oz / d : 0 };
+      best = { edge, inX: d ? ox / d : 0, inZ: d ? oz / d : 0, alongX: s.dx, alongZ: s.dz };
     }
   }
   return best;

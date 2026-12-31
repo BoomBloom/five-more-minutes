@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { newBike, step } from "../src/bike";
 import { formatTime, loadBest, newLap, saveBest, updateLap } from "../src/lap";
 import { GATES } from "../src/world";
-import { robot } from "./rider";
+import { clumsy, robot } from "./rider";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -40,4 +40,17 @@ test("times read naturally", () => {
   expect(formatTime(41.26)).toBe("0:41.3");
   expect(formatTime(59.97)).toBe("1:00.0");
   expect(formatTime(65)).toBe("1:05.0");
+});
+
+test("clumsy riders finish too, even if they never brake", () => {
+  const worst: Record<string, number> = {};
+  for (const [name, delay, wobble, brakes, limit] of [["average", 0.3, 0.2, true, 80], ["never brakes", 0.3, 0.2, false, 80], ["beginner", 0.4, 0.35, true, 150]] as const) {
+    for (let seed = 1; seed <= 12; seed++) {
+      const bike = newBike(), lap = newLap(), rider = clumsy(delay, wobble, brakes, seed * 77);
+      while (lap.time < limit) { step(bike, rider(bike), 1 / 120); if (updateLap(lap, bike.x, bike.z, 1 / 120) === "done") break; }
+      worst[name] = Math.max(worst[name] ?? 0, lap.time);
+    }
+    expect(worst[name], name).toBeLessThan(limit);
+  }
+  console.log("slowest laps", worst);
 });
