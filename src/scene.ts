@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildings, PAVEMENT, STREETS, type Point } from "./world";
+import { buildings, isLane, PAVEMENT, type Street, STREETS, SUN, type Point } from "./world";
 import { MAX_SPEED, wrap } from "./bike";
 
 /** What the scene needs to know about the bike for one picture. */
@@ -10,15 +10,15 @@ export interface Goal extends Point { color: string }
 
 const SKY = 0xcfd6da;
 
-/** A flat strip along every street, with round corners, as one shape. */
-function ribbon(extra: number, height: number, color: number, order: number): THREE.Mesh {
+/** A flat strip along these streets, with round corners, as one shape. */
+function ribbon(streets: Street[], extra: number, color: number, order: number, shaded = false): THREE.Mesh {
   const pos: number[] = [];
   const tri = (a: Point, b: Point, c: Point) => {
     // Keep every triangle facing up.
     const up = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z) > 0;
-    for (const p of up ? [a, b, c] : [a, c, b]) pos.push(p.x, height, p.z);
+    for (const p of up ? [a, b, c] : [a, c, b]) pos.push(p.x, 0, p.z);
   };
-  for (const s of STREETS) {
+  for (const s of streets) {
     const r = s.width / 2 + extra;
     s.points.forEach((a, i) => {
       for (let k = 0; k < 20; k++) {
@@ -36,7 +36,8 @@ function ribbon(extra: number, height: number, color: number, order: number): TH
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
   // The strips lie on top of each other, so draw them in order instead of by depth.
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color, depthWrite: false }));
+  // A shaded lane is dark everywhere, so building shadows must not darken it twice.
+  const m = new THREE.Mesh(g, shaded ? new THREE.MeshBasicMaterial({ color, depthWrite: false }) : new THREE.MeshLambertMaterial({ color, depthWrite: false }));
   m.renderOrder = order; m.receiveShadow = true;
   return m;
 }
@@ -104,14 +105,15 @@ export class CityScene {
     s.fog = new THREE.Fog(SKY, 90, 260);
     s.add(new THREE.HemisphereLight(0xffffff, 0xb9b0a2, 1.7));
     const sun = new THREE.DirectionalLight(0xfff3df, 2.3);
-    sun.position.set(-70, 110, 50); sun.castShadow = true;
+    sun.position.set(SUN.x, SUN.y, SUN.z); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0;
     Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 130, bottom: -130, near: 1, far: 320 });
     s.add(sun);
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xc9c5bc, depthWrite: false }));
     ground.renderOrder = -4; ground.receiveShadow = true;
-    s.add(ground, ribbon(PAVEMENT, 0, 0xdedad0, -3), ribbon(0.3, 0, 0xf6f4ee, -2), ribbon(0, 0, 0x83878b, -1), dashes());
+    s.add(ground, ribbon(STREETS, PAVEMENT, 0xdedad0, -3), ribbon(STREETS, 0.3, 0xf6f4ee, -2),
+      ribbon(STREETS.filter(isLane), 0, 0x565f69, -1, true), ribbon(STREETS.filter(x => !isLane(x)), 0, 0x8d8f8f, -0.9), dashes());
 
     const greys = [0xb4b7b9, 0xa7abae, 0xc0c1bf, 0x9da2a6];
     buildings().forEach((b, i) => {

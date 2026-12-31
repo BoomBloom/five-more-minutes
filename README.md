@@ -1,8 +1,8 @@
 # Five More Minutes
 
-A small 3D browser game about a food delivery rider. The game is set in Doha. In the finished game, speed alone will not win: the rider has to balance money, rating and energy.
+A small 3D browser game about a food delivery rider. The game is set in Doha. Speed alone will not win: the rider has to balance money, rating and energy.
 
-**This is stage 2: one delivery.** Collect an order, deal with a kitchen that needs "five more minutes", bring the food to the customer and get paid. The city is still grey boxes on purpose. "Just ride a lap" from stage 1 is still there for the riding test.
+**This is stage 3: a full shift.** You have three minutes, up to five orders and three goals: earn QAR 50, keep a rating of 4.75, and finish with 20 energy. Wide roads are quick but sunny, and the sun costs energy. Narrow lanes are shaded but slower. On the way you meet late kitchens, a wrong map pin and a door with no parking. The city is still grey boxes on purpose.
 
 ## Play it
 
@@ -28,7 +28,11 @@ Then open the address it shows. To try it on a phone, run `npm run phone` and op
 These have not happened yet. So far only automatic tests and simulated riders have played the game.
 
 - **Riding:** five people choose "Just ride a lap", with no help. It passes if four of the five then choose "Another lap". The last screen shows how many laps each person rode.
-- **One delivery:** a stranger chooses "Start a delivery" and finishes it without help.
+- **A full shift:** a stranger finishes the first delivery without help. Different people make different choices, and can explain why they won or lost.
+
+## How the balance is checked
+
+`test/balance.test.ts` lets robot riders play whole shifts on the real streets in eight styles. The test fails if one simple habit becomes the best answer: mixing sun and shade must beat always taking the sun or always taking the shade, and careful answers must beat shortcuts. Robots can check the rules. They cannot check the fun.
 
 ## Who made it
 
@@ -36,7 +40,7 @@ The idea and the design decisions are by Mohannad Abuimeish. AI tools wrote the 
 
 ## For developers
 
-TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/order.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`), so they can be tested alone.
+TypeScript, Vite and Three.js. The rules of the game (`src/world.ts`, `src/bike.ts`, `src/shift.ts`, `src/lap.ts`, `src/input.ts`) do not know about the 3D picture (`src/scene.ts`), so they can be tested alone.
 
 ```bash
 npm test

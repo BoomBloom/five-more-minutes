@@ -1,6 +1,6 @@
 # Five More Minutes: plan for the first version
 
-**31 December 2026. Status: approved by Mohannad. Stages 1 and 2 are built. Both still need their tests with real people.**
+**31 December 2026. Status: approved by Mohannad. Stages 1 to 3 are built. They still need their tests with real people.**
 
 Ideas, sources and history are in BRAINSTORM.md (kept outside this project). "My call" marks a choice Claude made that Mohannad can change.
 
@@ -98,6 +98,22 @@ Claude ran 4,000 pretend shifts for each style of play (`balance-test.py`). Thes
 **What this found:** with the first numbers, always choosing shade won every time. Making the shaded way slower and the sun harder fixed that.
 
 **Still weak:** messaging the customer is almost always the best answer, and the rating goal is too easy for careful players. Fix these with real players in stage 3.
+
+### Balance test on the real streets
+
+Stage 3 replaced the guesses with robot riders on the real map, 12 shifts for each style (`test/balance.test.ts`). Still robots, not people.
+
+| Style of play | All three stars |
+|---|---:|
+| Average rider, mixes sun and shade | 100% |
+| Average rider, always shade | 33% |
+| Average rider, always sun | 17% |
+| Good rider, stops at the door | 58% |
+| Good rider, leaves late orders | 50% |
+| Rushes everything | 0% |
+| Slow beginner | 0%, but usually two stars |
+
+**Choices Claude made while building:** narrow lanes are shaded and wide roads are sunny; the noodle kitchen is slow or quick for the whole shift, so the second visit can be learned from; a customer who was messaged or called gives water half of the time.
 
 ## 6. The end: a shift receipt
 

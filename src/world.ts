@@ -114,3 +114,32 @@ export function buildings(): Building[] {
   }
   return out;
 }
+
+/** Direction to the sun. The picture and the energy rules both use it. */
+export const SUN = { x: -70, y: 110, z: 50 };
+
+/** Narrow lanes are shaded. Wide roads are sunny. */
+export const isLane = (s: Street) => s.width <= 8;
+
+function offStreet(s: Segment, x: number, z: number): boolean {
+  const px = x - s.a.x, pz = z - s.a.z, t = Math.max(0, Math.min(s.len, px * s.dx + pz * s.dz));
+  return Math.hypot(s.a.x + s.dx * t - x, s.a.z + s.dz * t - z) > s.half;
+}
+const ROADS = SEGMENTS.filter(s => s.half > 4);
+const HOUSES = buildings();
+
+export function inShade(x: number, z: number): boolean {
+  if (ROADS.every(s => offStreet(s, x, z))) return true;
+  // On a road, look towards the sun and see if a building is in the way.
+  return HOUSES.some(b => {
+    if (Math.abs(b.x - x) > 20 || Math.abs(b.z - z) > 20) return false;
+    const c = Math.cos(b.angle), s = Math.sin(b.angle), px = x - b.x, pz = z - b.z;
+    let from = 0, to = b.h / SUN.y;
+    for (const [p, d, half] of [[px * c + pz * s, SUN.x * c + SUN.z * s, b.w / 2], [-px * s + pz * c, -SUN.x * s + SUN.z * c, b.d / 2]]) {
+      if (Math.abs(d) < 1e-9) { if (Math.abs(p) > half) return false; continue; }
+      const u = (-half - p) / d, v = (half - p) / d;
+      from = Math.max(from, Math.min(u, v)); to = Math.min(to, Math.max(u, v));
+    }
+    return from < to;
+  });
+}

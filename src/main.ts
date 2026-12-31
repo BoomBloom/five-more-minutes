@@ -2,27 +2,30 @@ import { newBike, speed, step, wrap } from "./bike";
 import { Controls } from "./input";
 import { formatTime, loadBest, newLap, saveBest, updateLap } from "./lap";
 import { makeMap } from "./minimap";
-import { choose, type Choice, newJob, PAY, review, rideOn, START_RATING, target } from "./order";
+import { ANSWERS, delivered, ENDED, GOAL_TEXT, nextOrder, outcome, PROBLEMS, receiptRows, WATER } from "./messages";
+import { keepPicture } from "./picture";
 import { CityScene, type Goal } from "./scene";
-import { GATES } from "./world";
+import { bestReviews, type Choice, CHOICES, choose, type Event, GOALS, newShift, order, problem, rideOn, START_HEADING, stars, target } from "./shift";
+import { GATES, inShade } from "./world";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const STEP = 1 / 120;
-const CARDS = ["ready", "paused", "late", "news", "receipt", "end", "summary"] as const;
+const CARDS = ["ready", "paused", "choice", "news", "receipt", "end", "summary"] as const;
 type State = "riding" | typeof CARDS[number];
 const COLLECT = "#0f7f86", DELIVER = "#d9560f";
 
 function play(scene: CityScene, calm: () => boolean) {
   const controls = new Controls(), drawMap = makeMap($<HTMLCanvasElement>("map"));
-  let state: State = "ready", mode: "delivery" | "lap" = "delivery";
-  let bike = newBike(), before = { ...bike }, job = newJob(), lap = newLap();
+  let state: State = "ready", mode: "shift" | "lap" = "shift";
+  let bike = newBike(START_HEADING), before = { ...bike }, shift = newShift(), lap = newLap();
+  let shade = false, warned = false, toastLeft = 0;
   let best = loadBest(), laps: number[] = [], spare = 0, last = performance.now(), shown = 0;
 
   function show(next: State) {
     state = next;
     const card = ++shown;
     for (const id of CARDS) $(id).hidden = id !== next;
-    $("hud").hidden = next === "ready" || next === "summary";
+    $("hud").hidden = next === "ready" || next === "summary" || next === "receipt";
     $("pause").hidden = next !== "riding";
     controls.clear();
     // A button that keeps the focus would swallow the steering keys.
@@ -30,61 +33,82 @@ function play(scene: CityScene, calm: () => boolean) {
     if (next === "riding") return;
     const buttons = [...$(next).querySelectorAll("button")];
     // With a real choice, no answer is selected in advance.
-    const focus = () => (next === "late" ? $(next) : buttons[0])?.focus();
+    const focus = () => (next === "choice" ? $(next) : buttons[0])?.focus({ preventScroll: true });
     if (next === "ready" || next === "paused" || next === "summary") return focus();
     // These cards appear during the ride. Wait a moment, so a finger or key that is still steering does not answer.
     buttons.forEach(b => b.disabled = true);
     setTimeout(() => { buttons.forEach(b => b.disabled = false); if (card === shown) focus(); }, 600);
   }
   function reset() {
-    bike = newBike(); before = { ...bike }; job = newJob(); lap = newLap(); spare = 0;
+    bike = newBike(mode === "shift" ? START_HEADING : undefined); before = { ...bike }; shift = newShift(); lap = newLap(); spare = 0;
+    warned = false; toast("");
     scene.resetCamera();
   }
-  const ride = () => { reset(); show("riding"); };
+  function toast(text: string) { $("toast").textContent = text; $("toast").hidden = !text; toastLeft = text ? 5 : 0; }
+  const ride = () => { reset(); show("riding"); if (mode === "shift") toast(nextOrder(order(shift)).replace("Next:", "First order:")); };
   const begin = (what: typeof mode) => { mode = what; ride(); };
-  const home = () => { laps = []; mode = "delivery"; reset(); show("ready"); };
+  const home = () => { laps = []; mode = "shift"; reset(); show("ready"); };
   const pause = () => { if (state === "riding") show("paused"); };
   const rows = (list: [string, string][]) => list.flatMap(([a, b]) => [
     Object.assign(document.createElement("dt"), { textContent: a }), Object.assign(document.createElement("dd"), { textContent: b })]);
 
-  // The delivery
-  function arrived() {
-    if (job.phase === "deliver") return;   // food was ready: collect it and ride on
-    bike.vx = bike.vz = 0; before = { ...bike };
-    if (job.phase === "late") { $("late-from").textContent = job.order.restaurant; show("late"); return; }
-    const said = review(job);
-    $("lines").replaceChildren(...rows([
-      ["Delivery pay", `QAR ${PAY}`], ["Waiting without pay", `${job.waited} seconds`],
-      ...(job.left ? [["Order you left", "QAR 0"] as [string, string]] : []),
-      ["Total time", formatTime(job.time)], ["Rating", `${START_RATING.toFixed(2)} → ${job.rating.toFixed(2)}`]]));
-    $("stars").textContent = "★".repeat(said.stars) + "☆".repeat(5 - said.stars);
-    $("stars").setAttribute("aria-label", `${said.stars} of 5 stars`);
-    $("review").textContent = `"${said.text}"`;
-    show("receipt");
+  // The shift
+  function happened(event: Event) {
+    if (event === "collected") return toast(`Collected. Bring it to ${order(shift).toStreet}.`);
+    if (event === "delivered") return toast(delivered(shift, order(shift)));
+    if (event === "over") return receipt();
+    const what = problem(shift);
+    if (event !== "choice" || !what) return;
+    bike.vx = bike.vz = 0; before = { ...bike }; toast("");
+    $("choice-title").textContent = PROBLEMS[what].title(order(shift));
+    $("choice-text").textContent = PROBLEMS[what].text;
+    $("answers").replaceChildren(...CHOICES[what].map(c => {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "choice", id: c, textContent: ANSWERS[c][0] });
+      b.append(Object.assign(document.createElement("small"), { textContent: ANSWERS[c][1] }));
+      b.onclick = () => answer(c);
+      return b;
+    }));
+    show("choice");
   }
   function answer(choice: Choice) {
-    if (state !== "late") return;
-    const from = job.time, cost = choose(job, choice), left = choice === "leave";
-    $("news-title").textContent = left ? "New order" : "Waiting outside";
-    $("news-clock").hidden = left;
-    $("news-text").textContent = left
-      ? `${job.order.food} from the ${job.order.restaurant.toLowerCase()}. The food is ready. Your rating is now ${job.rating.toFixed(2)}.`
-      : "You are not paid for this time.";
-    $("go").textContent = left ? "Ride there" : "Ride to the customer";
-    $("go").hidden = !left;
+    if (state !== "choice") return;
+    const from = shift.time, result = choose(shift, choice);
+    if (!result) return;
+    const said = outcome(result, shift), next = shift.phase === "collect" ? ` ${nextOrder(order(shift))}` : "";
+    $("news-title").textContent = choice === "trust" || choice === "message" ? "Waiting outside" : "One moment";
+    $("news-text").textContent = "The clock is running.";
+    $("go").hidden = true;
     show("news");
-    if (left) return;
-    // Play the wait quickly on the clock, then hand over the food.
-    const card = shown, began = performance.now(), length = calm() ? 0 : cost * 170;
+    // Play the lost time quickly on the clock, then tell what happened.
+    const card = shown, began = performance.now(), length = calm() ? 0 : 500 + result.cost * 130;
     (function tick() {
       if (card !== shown) return;
       const k = length ? Math.min(1, (performance.now() - began) / length) : 1;
-      $("news-clock").textContent = formatTime(from + cost * k);
+      $("news-clock").textContent = formatTime(from + (shift.time - from) * k);
       if (k < 1) return void requestAnimationFrame(tick);
-      $("news-title").textContent = "The food is ready";
-      $("news-text").textContent = `You waited ${cost} seconds without pay. ${job.told ? "The customer knows why you are late." : job.complaint ? "The customer is asking where you are." : "That was quick."}`;
+      if (shift.phase === "over" && !result.delivered) return receipt();
+      $("news-title").textContent = said.title;
+      $("news-text").textContent = `${said.text}${result.delivered ? " Delivered. QAR 14 earned." : ""}${result.delivered && shift.water ? ` ${WATER}` : ""}${next}`;
       $("go").hidden = false; $("go").focus();
     })();
+  }
+  function receipt() {
+    toast("");
+    const got = stars(shift);
+    $("ended").textContent = ENDED[shift.ended ?? "time"];
+    $("goals").replaceChildren(...(["money", "rating", "energy"] as const).map(k => {
+      const li = Object.assign(document.createElement("li"), { textContent: `${got[k] ? "★" : "☆"} ${GOAL_TEXT[k]}` });
+      li.append(Object.assign(document.createElement("b"), { textContent: got[k] ? " Done" : " Missed" }));
+      return li;
+    }));
+    $("lines").replaceChildren(...rows(receiptRows(shift)));
+    $("reviews").replaceChildren(...bestReviews(shift).map(r => {
+      const q = document.createElement("blockquote"), s = Object.assign(document.createElement("span"), { textContent: "★".repeat(r.stars) + "☆".repeat(5 - r.stars) });
+      s.setAttribute("role", "img"); s.setAttribute("aria-label", `${r.stars} of 5 stars`);
+      q.append(s, `"${r.text}"`);
+      return q;
+    }));
+    show("receipt"); $("receipt").scrollTop = 0;
   }
 
   // The practice lap
@@ -103,21 +127,22 @@ function play(scene: CityScene, calm: () => boolean) {
     show("summary");
   }
 
-  $("start").onclick = () => begin("delivery");
+  $("start").onclick = () => begin("shift");
   $("practice").onclick = () => begin("lap");
   $("restart").onclick = $("again").onclick = $("more").onclick = ride;
-  $("resume").onclick = $("go").onclick = () => show("riding");
+  $("resume").onclick = () => show("riding");
+  $("go").onclick = () => { if (shift.phase === "over") receipt(); else show("riding"); };
+  $("keep").onclick = () => void keepPicture(shift);
   $("pause").onclick = pause;
   $("stop").onclick = summary;
   $("next").onclick = $("back").onclick = home;
-  for (const c of ["trust", "message", "leave"] as const) $(c).onclick = () => answer(c);
 
   addEventListener("keydown", e => {
     // A key held down since the ride must not press a button.
     if (e.repeat && (e.target as HTMLElement).closest?.("button")) { e.preventDefault(); return; }
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === "KeyP" || e.code === "Escape") { if (state === "paused") show("riding"); else pause(); }
-    else if (state === "ready" && /^(Arrow(Left|Right|Down)|Key[AD])$/.test(e.code)) { e.preventDefault(); begin("delivery"); }
+    else if (state === "ready" && /^(Arrow(Left|Right|Down)|Key[AD])$/.test(e.code)) { e.preventDefault(); begin("shift"); }
   });
   addEventListener("blur", pause);
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
@@ -126,13 +151,20 @@ function play(scene: CityScene, calm: () => boolean) {
 
   function goal(): Goal {
     if (mode === "lap") return { ...GATES[Math.min(lap.next, GATES.length - 1)], color: DELIVER };
-    return { ...target(job), color: job.phase === "collect" || job.phase === "late" ? COLLECT : DELIVER };
+    const to = target(shift);
+    return { ...to, color: to.collect ? COLLECT : DELIVER };
   }
   function hud() {
-    $("time").textContent = formatTime(mode === "lap" ? lap.time : job.time);
-    $("info").textContent = mode === "lap" ? `Light ${Math.min(lap.next + 1, GATES.length)} of ${GATES.length}`
-      : job.phase === "collect" || job.phase === "late" ? `Collect: ${job.order.restaurant}` : `Deliver: ${job.order.street}`;
-    $("purse").textContent = mode === "lap" ? (best === null ? "" : `Best ${formatTime(best)}`) : `QAR ${job.money} · Rating ${job.rating.toFixed(2)}`;
+    const lapping = mode === "lap", o = order(shift);
+    $("time").textContent = formatTime(lapping ? lap.time : shift.time);
+    $("time").classList.toggle("short", !lapping && shift.time < 20);
+    $("info").textContent = lapping ? `Light ${Math.min(lap.next + 1, GATES.length)} of ${GATES.length}`
+      : target(shift).collect ? `Collect: ${o.restaurant}` : `Deliver: ${o.toStreet}`;
+    $("purse").textContent = lapping ? (best === null ? "" : `Best ${formatTime(best)}`) : `QAR ${shift.money}/${GOALS.money} · Rating ${shift.rating.toFixed(2)}`;
+    $("energy").hidden = lapping;
+    $("energy").className = shade ? "" : "sun";
+    $("energy-bar").style.transform = `scaleX(${shift.energy / 100})`;
+    $("energy-text").textContent = `Energy ${Math.floor(shift.energy)} · ${shade ? "in the shade" : "in the sun"}`;
   }
 
   function frame(now: number) {
@@ -145,7 +177,11 @@ function play(scene: CityScene, calm: () => boolean) {
       while (spare >= STEP && state === "riding") {
         spare -= STEP; before = { ...bike };
         step(bike, input, STEP);
-        if (mode === "delivery") { if (rideOn(job, bike.x, bike.z, STEP)) arrived(); }
+        if (mode === "shift") {
+          shade = inShade(bike.x, bike.z);
+          happened(rideOn(shift, bike.x, bike.z, shade, STEP));
+          if (!warned && shift.energy < 35 && state === "riding") { warned = true; toast("Your energy is getting low. The dark lanes are shaded."); }
+        }
         else if (updateLap(lap, bike.x, bike.z, STEP) === "done") finishLap();
       }
     }
@@ -153,6 +189,7 @@ function play(scene: CityScene, calm: () => boolean) {
     const k = spare / STEP, x = before.x + (bike.x - before.x) * k, z = before.z + (bike.z - before.z) * k;
     const heading = before.heading + wrap(bike.heading - before.heading) * k, to = goal();
     scene.draw({ x, z, heading, steer: bike.steer, speed: speed(bike) }, to, dt);
+    if (state === "riding" && toastLeft > 0 && (toastLeft -= dt) <= 0) toast("");
     if ($("hud").hidden) return;
     // During the wait, the big clock on the card tells the time.
     if (state !== "news") hud();
@@ -160,7 +197,7 @@ function play(scene: CityScene, calm: () => boolean) {
   }
   requestAnimationFrame(frame);
   // For the browser test only. Not in the built game.
-  if (import.meta.env.DEV) Object.assign(window, { __fmm: { bike: () => bike, lap: () => lap, job: () => job, state: () => state } });
+  if (import.meta.env.DEV) Object.assign(window, { __fmm: { bike: () => bike, lap: () => lap, shift: () => shift, state: () => state } });
 }
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)"), calm = () => motion.matches;

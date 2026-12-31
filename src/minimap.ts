@@ -1,5 +1,5 @@
 import type { Goal } from "./scene";
-import { STREETS } from "./world";
+import { isLane, STREETS } from "./world";
 
 /** A small map with north at the top. */
 export function makeMap(canvas: HTMLCanvasElement) {
@@ -10,8 +10,10 @@ export function makeMap(canvas: HTMLCanvasElement) {
   };
   return (x: number, z: number, heading: number, g: Goal) => {
     ctx.clearRect(0, 0, W, H);
-    ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#7d858b";
-    for (const s of STREETS) {
+    ctx.lineCap = ctx.lineJoin = "round";
+    // Shaded lanes are dark, sunny roads are yellow. Roads go on top, as in the city.
+    for (const s of [...STREETS].sort((a, b) => a.width - b.width)) {
+      ctx.strokeStyle = isLane(s) ? "#4d5a68" : "#dba63a";
       ctx.lineWidth = Math.max(3, s.width * scale * 0.8);
       ctx.beginPath(); s.points.forEach(p => ctx.lineTo(X(p.x), Z(p.z))); ctx.stroke();
     }

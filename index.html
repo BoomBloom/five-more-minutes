@@ -18,28 +18,37 @@
         <span id="time">0:00.0</span>
         <span id="info"></span>
         <span id="purse"></span>
+        <div id="energy" hidden>
+          <div class="bar"><i id="energy-bar"></i></div>
+          <span id="energy-text"></span>
+        </div>
       </div>
       <div class="corner">
         <button id="pause" type="button">Pause</button>
         <canvas id="map" width="300" height="220" aria-hidden="true"></canvas>
       </div>
+      <p id="toast" role="status" hidden></p>
       <div class="sides" aria-hidden="true"><span>Left</span><span>Right</span></div>
     </div>
 
     <section id="ready" class="card">
       <h1>Five More Minutes</h1>
-      <p>You deliver food by motorbike. Follow the arrow: collect the order, then bring it to the customer. The bike moves by itself, you steer it.</p>
+      <p>You deliver food by motorbike. The bike moves by itself, you steer it. You have three minutes.</p>
+      <ul class="goals">
+        <li>★ Earn QAR 50</li>
+        <li>★ Keep your rating at 4.75 or higher</li>
+        <li>★ Finish with 20 energy or more</li>
+      </ul>
+      <p><b class="sunny">Wide roads</b> are quick, but the sun costs energy. <b class="shady">Dark lanes</b> are shaded, but take longer.</p>
       <ul class="keys">
         <li><b>Steer</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></li>
         <li><b>Brake</b> <kbd>Space</kbd> or <kbd>↓</kbd></li>
-        <li><b>Pause</b> <kbd>P</kbd></li>
       </ul>
       <ul class="thumbs">
         <li><b>Steer</b> hold the left or right side</li>
         <li><b>Brake</b> hold both sides</li>
       </ul>
-      <p class="tip">Brake in a corner to turn tighter. Narrow lanes can be faster.</p>
-      <button id="start" type="button">Start a delivery</button>
+      <button id="start" type="button">Start the shift</button>
       <button id="practice" type="button" class="quiet">Just ride a lap</button>
     </section>
 
@@ -49,27 +58,29 @@
       <button id="restart" type="button" class="quiet">Start again</button>
     </section>
 
-    <section id="late" class="card" hidden tabindex="-1" aria-labelledby="late-from">
-      <h2 id="late-from"></h2>
-      <p class="bubble">Sorry, the food is not ready. Five more minutes! Please wait outside.</p>
-      <button id="trust" type="button" class="choice">Wait<small>It may be quick. It may not.</small></button>
-      <button id="message" type="button" class="choice">Message the customer, then wait<small>Takes 2 seconds more.</small></button>
-      <button id="leave" type="button" class="choice">Leave this order<small>No pay for it, and a small rating loss.</small></button>
+    <section id="choice" class="card" hidden tabindex="-1" aria-labelledby="choice-title">
+      <h2 id="choice-title"></h2>
+      <p id="choice-text" class="bubble"></p>
+      <div id="answers"></div>
     </section>
 
     <section id="news" class="card" hidden>
       <h2 id="news-title"></h2>
       <p id="news-clock" class="clock"></p>
       <p id="news-text"></p>
-      <button id="go" type="button"></button>
+      <button id="go" type="button">Ride on</button>
     </section>
 
     <section id="receipt" class="card" hidden>
-      <h2>Delivered</h2>
+      <h2>Shift receipt</h2>
+      <p id="ended"></p>
+      <ul id="goals" class="goals"></ul>
       <dl id="lines"></dl>
-      <blockquote><span id="stars"></span><span id="review"></span></blockquote>
-      <button id="more" type="button">Deliver again</button>
-      <button id="back" type="button" class="quiet">I'm finished</button>
+      <div id="reviews"></div>
+      <button id="more" type="button">One more shift</button>
+      <button id="keep" type="button" class="quiet">Save as a picture</button>
+      <a id="made" href="https://github.com/BoomBloom/five-more-minutes#readme" target="_blank" rel="noopener">How this game was made</a>
+      <button id="back" type="button" class="quiet">Back to the start</button>
     </section>
 
     <section id="end" class="card" hidden>
