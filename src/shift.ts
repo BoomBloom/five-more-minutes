@@ -5,22 +5,21 @@ import type { Point } from "./world";
 export type Problem = "late" | "pin" | "park";
 export interface Order { food: string; restaurant: string; from: Point; fromStreet: string; to: Point; toStreet: string; problem: Problem | null }
 
-const NOODLES = { restaurant: "Noodle kitchen", from: { x: -120, z: -1 }, fromStreet: "West road" };
+const NOODLES = { restaurant: "Noodle kitchen", from: { x: 21, z: -119 }, fromStreet: "Abdulla Bin Jasim Street" };
 /** The order of the problems is always the same, so players can be compared. */
 export const ORDERS: Order[] = [
-  { food: "Fresh bread and cheese", restaurant: "Corner bakery", from: { x: -120, z: 18 }, fromStreet: "West road", to: { x: 67, z: 81 }, toStreet: "South road", problem: null },
-  { food: "Two bowls of noodles", ...NOODLES, to: { x: -51, z: 87 }, toStreet: "South road", problem: "late" },
-  { food: "Grilled chicken and rice", restaurant: "Market grill", from: { x: 120, z: 0 }, fromStreet: "East road", to: { x: 40, z: -80 }, toStreet: "North road", problem: "pin" },
-  { food: "Salad and lemon juice", restaurant: "Juice bar", from: { x: 120, z: -20 }, fromStreet: "East road", to: { x: -80, z: -80 }, toStreet: "North road", problem: "park" },
-  { food: "Noodle soup", ...NOODLES, to: { x: 86, z: 73 }, toStreet: "South road", problem: "late" },
+  { food: "Fresh bread and cheese", restaurant: "Corner bakery", from: { x: -9, z: 53 }, fromStreet: "Sikkat Wadi Msheireb", to: { x: 134, z: -8 }, toStreet: "Grand Hamad Street", problem: null },
+  { food: "Two bowls of noodles", ...NOODLES, to: { x: 119, z: -28 }, toStreet: "Gold passage", problem: "late" },
+  { food: "Grilled chicken and rice", restaurant: "Market grill", from: { x: 97, z: 39 }, fromStreet: "Ali Bin Abdulla Street", to: { x: -89, z: 108 }, toStreet: "Abdullah Bin Thani Street", problem: "pin" },
+  { food: "Salad and lemon juice", restaurant: "Juice bar", from: { x: -55, z: -35 }, fromStreet: "Al Rayyan Road", to: { x: -24, z: 58 }, toStreet: "Sikkat Wadi Msheireb", problem: "park" },
+  { food: "Noodle soup", ...NOODLES, to: { x: 94, z: -44 }, toStreet: "Souq Waqif", problem: "late" },
 ];
-export const START_HEADING = -Math.PI / 2;
 
 export const SHIFT = 180, ARRIVE = 7;
 export const PAY = 14, FINE = 15, START_RATING = 4.8;
 export const GOALS = { money: 50, rating: 4.75, energy: 20 };
 const GOOD = 0.02, COMPLAINT = -0.08, CANCEL = -0.04;
-const DELIVERY_ENERGY = 12, SUN_PER_SECOND = 0.35, WATER = 10;
+const DELIVERY_ENERGY = 12, SUN_PER_SECOND = 0.4, WATER = 10;
 
 export type Choice = "trust" | "message" | "leave" | "call" | "search" | "door" | "legal";
 export const CHOICES: Record<Problem, Choice[]> = { late: ["trust", "message", "leave"], pin: ["call", "search"], park: ["door", "legal"] };

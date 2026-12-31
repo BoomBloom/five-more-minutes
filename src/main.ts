@@ -5,7 +5,7 @@ import { makeMap } from "./minimap";
 import { ANSWERS, delivered, ENDED, GOAL_TEXT, nextOrder, outcome, PROBLEMS, receiptRows, WATER } from "./messages";
 import { keepPicture } from "./picture";
 import { CityScene, type Goal } from "./scene";
-import { bestReviews, type Choice, CHOICES, choose, type Event, GOALS, newShift, order, problem, rideOn, START_HEADING, stars, target } from "./shift";
+import { bestReviews, type Choice, CHOICES, choose, type Event, GOALS, newShift, order, problem, rideOn, stars, target } from "./shift";
 import { GATES, inShade } from "./world";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -17,7 +17,7 @@ const COLLECT = "#0f7f86", DELIVER = "#d9560f";
 function play(scene: CityScene, calm: () => boolean) {
   const controls = new Controls(), drawMap = makeMap($<HTMLCanvasElement>("map"));
   let state: State = "ready", mode: "shift" | "lap" = "shift";
-  let bike = newBike(START_HEADING), before = { ...bike }, shift = newShift(), lap = newLap();
+  let bike = newBike(), before = { ...bike }, shift = newShift(), lap = newLap();
   let shade = false, warned = false, toastLeft = 0;
   let best = loadBest(), laps: number[] = [], spare = 0, last = performance.now(), shown = 0;
 
@@ -40,7 +40,7 @@ function play(scene: CityScene, calm: () => boolean) {
     setTimeout(() => { buttons.forEach(b => b.disabled = false); if (card === shown) focus(); }, 600);
   }
   function reset() {
-    bike = newBike(mode === "shift" ? START_HEADING : undefined); before = { ...bike }; shift = newShift(); lap = newLap(); spare = 0;
+    bike = newBike(); before = { ...bike }; shift = newShift(); lap = newLap(); spare = 0;
     warned = false; toast("");
     scene.resetCamera();
   }

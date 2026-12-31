@@ -2,7 +2,7 @@ import { inShade, STREETS, type Point } from "../src/world";
 
 /** Finds a way through the streets for the robot riders. A higher `avoidSun` accepts a longer way in the shade. */
 interface Node extends Point { street: number; links: [number, number][]; sun: number }
-const nodes: Node[] = [];
+export const nodes: Node[] = [];
 STREETS.forEach((s, street) => {
   let last = -1;
   s.points.slice(1).forEach((b, i) => {
@@ -17,7 +17,7 @@ STREETS.forEach((s, street) => {
 });
 nodes.forEach(a => nodes.forEach((b, j) => {
   const d = Math.hypot(a.x - b.x, a.z - b.z);
-  if (a.street !== b.street && d < 3) a.links.push([j, 1.1 + d / 14.3]);
+  if (a.street !== b.street && d < 4.5) a.links.push([j, 1.1 + d / 14.3]);
 }));
 const near = (p: Point) => nodes.reduce((best, n, i) => Math.hypot(n.x - p.x, n.z - p.z) < Math.hypot(nodes[best].x - p.x, nodes[best].z - p.z) ? i : best, 0);
 

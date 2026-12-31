@@ -23,7 +23,7 @@ const PATIENCE = 0.5;                      // seconds a wall keeps turning a bik
 const STEADY = 4, STEADY_ANGLE = 0.45;     // how the bike settles along a street
 const GRIP = 7, BRAKE_GRIP = 2.4;         // lower grip lets the back slide out
 
-export const newBike = (heading = START.heading): Bike => ({ x: START.x, z: START.z, heading, vx: 0, vz: 0, steer: 0, touching: false, push: 0 });
+export const newBike = (): Bike => ({ x: START.x, z: START.z, heading: START.heading, vx: 0, vz: 0, steer: 0, touching: false, push: 0 });
 
 export const speed = (b: Bike) => Math.hypot(b.vx, b.vz);
 

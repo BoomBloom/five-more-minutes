@@ -9,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals());
 test("gates only count in order", () => {
   const lap = newLap(), last = GATES.at(-1)!;
   expect(updateLap(lap, last.x, last.z, 0.1)).toBe("riding");
-  expect(GATES.map(g => updateLap(lap, g.x, g.z, 0.1))).toEqual(["gate", "gate", "gate", "done"]);
+  expect(GATES.map(g => updateLap(lap, g.x, g.z, 0.1))).toEqual([...GATES.slice(1).map(() => "gate"), "done"]);
 });
 
 test("a robot rider finishes a lap in a sensible time, at any screen speed", () => {

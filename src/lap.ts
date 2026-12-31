@@ -12,7 +12,7 @@ export function updateLap(lap: Lap, x: number, z: number, dt: number): "riding" 
   return lap.next === GATES.length ? "done" : "gate";
 }
 
-const KEY = "five-more-minutes.best-lap";
+const KEY = "five-more-minutes.best-lap.doha";
 
 /** The best lap on this device. Browsers may block storage, and that is fine. */
 export function loadBest(): number | null {

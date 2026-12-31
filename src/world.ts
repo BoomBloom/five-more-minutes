@@ -1,30 +1,15 @@
-// The streets, as centre lines with a width. x is east, z is south, in metres.
-// Everything the bike can ride on is within half a width of a centre line.
+import city from "./city.json";
+import { type Point, type Street, STREETS } from "./streets";
 
-export interface Point { x: number; z: number }
-export interface Street { name: string; width: number; points: Point[]; shortcut?: boolean }
+// Where the bike can ride, where the buildings are, and where the shade is.
+// x is east, z is south, in game metres. Everything within half a width of a street line can be ridden on.
 
-const line = (...n: number[]): Point[] =>
-  Array.from({ length: n.length / 2 }, (_, i) => ({ x: n[i * 2], z: n[i * 2 + 1] }));
+export { type Point, type Street, STREETS };
 
-export const STREETS: Street[] = [
-  { name: "North road", width: 14, points: line(-120, -80, 120, -80) },
-  { name: "West road", width: 12, points: line(-120, -80, -120, 70) },
-  { name: "South road", width: 12, points: line(-120, 70, -40, 90, 60, 84, 120, 60) },
-  { name: "East road", width: 12, points: line(120, -80, 120, 60) },
-  { name: "Market lane", width: 8, points: line(-120, 0, -60, -10, 0, 8, 60, -6, 120, -10) },
-  { name: "Old lane", width: 8, points: line(-50, -80, -60, -10, -40, 90) },
-  { name: "New lane", width: 8, points: line(50, -80, 60, -6, 60, 84) },
-  { name: "Slanted lane", width: 7, points: line(0, 8, 20, 86.4) },
-  { name: "West shortcut", width: 4.5, shortcut: true, points: line(-88, -80, -90, -5) },
-  { name: "Middle shortcut", width: 4.5, shortcut: true, points: line(0, -80, 0, 8) },
-  { name: "East shortcut", width: 4.5, shortcut: true, points: line(90, -8, 92, 71.2) },
-];
-
-/** The lap: ride to each of these in order. The last one is the start line. */
-export const GATES: Point[] = line(60, -6, 20, 86.4, -120, 10, -80, -80);
+/** The practice lap: ride to each of these in order. The last one is the start line. */
+export const GATES: Point[] = [{ x: 13.6, z: 65.6 }, { x: 74, z: 45 }, { x: 134, z: -28 }, { x: 51, z: -19.4 }, { x: -60, z: -35.5 }];
 export const GATE_RADIUS = 8;
-export const START = { x: -80, z: -80, heading: Math.PI / 2 };
+export const START = { x: -60, z: -35.5, heading: Math.PI / 2 };
 
 export interface Near {
   /** Distance to the edge of the street. Negative means off the street. */
@@ -56,67 +41,47 @@ export function nearest(x: number, z: number): Near {
   return best;
 }
 
-export interface Building extends Point { w: number; d: number; h: number; angle: number }
-
-/** Small repeatable random numbers, so the city is the same every time. */
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Points around and inside a building, used to keep it off the streets. */
-export function outline(b: Building): Point[] {
-  const c = Math.cos(b.angle), s = Math.sin(b.angle), out: Point[] = [];
-  for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, -0.25, 0, 0.25, 0.5]) {
-    const lx = u * b.w, lz = v * b.d;
-    out.push({ x: b.x + lx * c - lz * s, z: b.z + lx * s + lz * c });
-  }
-  return out;
-}
-
-export function overlap(a: Building, b: Building, gap = 0): boolean {
-  for (const o of [a.angle, a.angle + Math.PI / 2, b.angle, b.angle + Math.PI / 2]) {
-    const ax = Math.cos(o), az = Math.sin(o);
-    const reach = (r: Building) =>
-      Math.abs(Math.cos(r.angle) * ax + Math.sin(r.angle) * az) * r.w / 2 +
-      Math.abs(-Math.sin(r.angle) * ax + Math.cos(r.angle) * az) * r.d / 2;
-    if (Math.abs((b.x - a.x) * ax + (b.z - a.z) * az) >= reach(a) + reach(b) + gap) return false;
-  }
-  return true;
-}
+export interface Building { shape: Point[]; x: number; z: number; reach: number; height: number; real: number }
 
 export const PAVEMENT = 1.8;
-const MAX_BUILDINGS = 78;
 
-export function buildings(): Building[] {
-  const rnd = random(7), out: Building[] = [];
-  const tryAdd = (b: Building) => {
-    if (out.length >= MAX_BUILDINGS) return;
-    if (outline(b).some(p => nearest(p.x, p.z).edge > -PAVEMENT)) return;
-    if (out.some(o => overlap(o, b, 0.8))) return;
-    out.push(b);
-  };
-  // Line the streets first, on both sides.
-  for (const s of SEGMENTS) {
-    for (const side of [-1, 1]) {
-      for (let t = 9; t < s.len - 6; t += 17 + rnd() * 6) {
-        const w = 11 + rnd() * 6, d = 9 + rnd() * 6, off = side * (s.half + PAVEMENT + 0.3 + d / 2);
-        tryAdd({
-          x: s.a.x + s.dx * t - s.dz * off, z: s.a.z + s.dz * t + s.dx * off,
-          w, d, h: 4.5 + rnd() * 5.5, angle: Math.atan2(s.dz, s.dx),
-        });
-      }
-    }
-  }
-  return out;
+/** Real shapes, but lower than life, so the camera can see over them. Real heights are only known for some. */
+const lower = (real: number, size: number) => real ? 3.6 + Math.min(45, real) * 0.15 : size < 60 ? 3.6 : 4.8;
+const area = (p: Point[]) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.z - b.x * a.z; }, 0)) / 2;
+
+export const BUILDINGS: Building[] = city.buildings.map(b => {
+  const shape = b.shape.map(([x, z]) => ({ x, z })), xs = shape.map(p => p.x), zs = shape.map(p => p.z);
+  const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
+  return { shape, x, z, reach: Math.max(...shape.map(p => Math.hypot(p.x - x, p.z - z))), height: lower(b.height, area(shape)), real: b.height };
+});
+
+export function inside(shape: Point[], x: number, z: number): boolean {
+  let odd = false;
+  shape.forEach((a, i) => {
+    const b = shape[(i + 1) % shape.length];
+    if (a.z > z !== b.z > z && x < a.x + (z - a.z) / (b.z - a.z) * (b.x - a.x)) odd = !odd;
+  });
+  return odd;
 }
 
-/** Direction to the sun. The picture and the energy rules both use it. */
-export const SUN = { x: -70, y: 110, z: 50 };
+/** How far along the line from a to b (0 to 1) it first meets the wall of a building. Infinity if it never does. */
+export function meets(b: Building, ax: number, az: number, bx: number, bz: number): number {
+  const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((b.x - ax) * dx + (b.z - az) * dz) / len2));
+  if (Math.hypot(ax + dx * t - b.x, az + dz * t - b.z) > b.reach) return Infinity;
+  if (inside(b.shape, ax, az)) return 0;
+  let first = Infinity;
+  b.shape.forEach((p, i) => {
+    const q = b.shape[(i + 1) % b.shape.length], ex = q.x - p.x, ez = q.z - p.z, cross = dx * ez - dz * ex;
+    if (Math.abs(cross) < 1e-9) return;
+    const u = ((p.x - ax) * ez - (p.z - az) * ex) / cross, v = ((p.x - ax) * dz - (p.z - az) * dx) / cross;
+    if (u >= 0 && u <= 1 && v >= 0 && v <= 1) first = Math.min(first, u);
+  });
+  return first;
+}
+
+/** Direction to the sun, late in the afternoon. The picture and the energy rules both use it. */
+export const SUN = { x: -80, y: 88, z: 26 };
 
 /** Narrow lanes are shaded. Wide roads are sunny. */
 export const isLane = (s: Street) => s.width <= 8;
@@ -126,20 +91,9 @@ function offStreet(s: Segment, x: number, z: number): boolean {
   return Math.hypot(s.a.x + s.dx * t - x, s.a.z + s.dz * t - z) > s.half;
 }
 const ROADS = SEGMENTS.filter(s => s.half > 4);
-const HOUSES = buildings();
 
 export function inShade(x: number, z: number): boolean {
   if (ROADS.every(s => offStreet(s, x, z))) return true;
   // On a road, look towards the sun and see if a building is in the way.
-  return HOUSES.some(b => {
-    if (Math.abs(b.x - x) > 20 || Math.abs(b.z - z) > 20) return false;
-    const c = Math.cos(b.angle), s = Math.sin(b.angle), px = x - b.x, pz = z - b.z;
-    let from = 0, to = b.h / SUN.y;
-    for (const [p, d, half] of [[px * c + pz * s, SUN.x * c + SUN.z * s, b.w / 2], [-px * s + pz * c, -SUN.x * s + SUN.z * c, b.d / 2]]) {
-      if (Math.abs(d) < 1e-9) { if (Math.abs(p) > half) return false; continue; }
-      const u = (-half - p) / d, v = (half - p) / d;
-      from = Math.max(from, Math.min(u, v)); to = Math.min(to, Math.max(u, v));
-    }
-    return from < to;
-  });
+  return BUILDINGS.some(b => meets(b, x, z, x + SUN.x * b.height / SUN.y, z + SUN.z * b.height / SUN.y) < Infinity);
 }

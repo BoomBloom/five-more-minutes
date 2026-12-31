@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
-import { buildings, GATES, nearest, outline, overlap, PAVEMENT, START, STREETS } from "../src/world";
+import { BUILDINGS, GATES, inShade, inside, isLane, meets, nearest, PAVEMENT, START, STREETS } from "../src/world";
 
-test("eight streets and three shortcuts", () => {
-  expect(STREETS.filter(s => !s.shortcut)).toHaveLength(8);
-  expect(STREETS.filter(s => s.shortcut)).toHaveLength(3);
+test("seven sunny roads, and shaded lanes and passages", () => {
+  expect(STREETS.filter(s => !isLane(s))).toHaveLength(7);
+  expect(STREETS.filter(isLane)).toHaveLength(9);
+  expect(new Set(STREETS.map(s => s.name)).size).toBe(16);
 });
 
 test("no dead ends: both ends of every street lie on another street", () => {
@@ -21,11 +22,31 @@ test("the start and every gate are on a street", () => {
   for (const p of [START, ...GATES]) expect(nearest(p.x, p.z).edge).toBeGreaterThan(2);
 });
 
-test("50 to 80 buildings, none on a street or inside another", () => {
-  const all = buildings();
-  expect(all.length).toBeGreaterThanOrEqual(50);
-  expect(all.length).toBeLessThanOrEqual(80);
-  for (const b of all) for (const p of outline(b)) expect(nearest(p.x, p.z).edge).toBeLessThanOrEqual(-PAVEMENT);
-  all.forEach((a, i) => all.slice(i + 1).forEach(b => expect(overlap(a, b)).toBe(false)));
-  expect(buildings()).toEqual(all);
+test("real buildings, all of them off the streets", () => {
+  expect(BUILDINGS.length).toBeGreaterThan(80);
+  expect(BUILDINGS.length).toBeLessThan(130);
+  for (const b of BUILDINGS) {
+    expect(b.height).toBeGreaterThan(3); expect(b.height).toBeLessThan(11);
+    b.shape.forEach((p, i) => {
+      const q = b.shape[(i + 1) % b.shape.length];
+      for (let k = 0; k < 10; k++) expect(nearest(p.x + (q.x - p.x) * k / 10, p.z + (q.z - p.z) * k / 10).edge, `building ${b.x},${b.z}`).toBeLessThan(-PAVEMENT + 0.4);
+    });
+    expect(STREETS.some(s => s.points.some(p => inside(b.shape, p.x, p.z)))).toBe(false);
+  }
+});
+
+test("lines and walls meet where they should", () => {
+  const b = { shape: [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 4 }, { x: 0, z: 4 }], x: 2, z: 2, reach: 3, height: 5, real: 0 };
+  expect(meets(b, -4, 2, 4, 2)).toBeCloseTo(0.5);
+  expect(meets(b, -4, 2, -1, 2)).toBe(Infinity);
+  expect(meets(b, -4, 9, 9, 9)).toBe(Infinity);
+  expect(meets(b, 2, 2, 9, 9)).toBe(0);
+});
+
+test("lanes are shaded, roads are mostly sunny", () => {
+  for (const s of STREETS) {
+    let shade = 0, all = 0;
+    s.points.slice(1).forEach((b, i) => { for (let k = 1; k < 20; k++) { const a = s.points[i]; all++; if (inShade(a.x + (b.x - a.x) * k / 20, a.z + (b.z - a.z) * k / 20)) shade++; } });
+    if (isLane(s)) expect(shade / all, s.name).toBeGreaterThan(0.75); else expect(shade / all, s.name).toBeLessThan(0.2);
+  }
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { newBike, step } from "../src/bike";
-import { type Choice, choose, newShift, problem, rideOn, START_HEADING, stars, target } from "../src/shift";
+import { type Choice, choose, newShift, problem, rideOn, stars, target } from "../src/shift";
 import { inShade } from "../src/world";
 import { clumsy } from "./rider";
 import { way } from "./routes";
@@ -22,7 +22,7 @@ const STYLES: Record<string, Style> = {
 export function playShift(style: Style, seed: number) {
   let r = seed * 7919 + 13; const random = () => (r = (r * 16807) % 2147483647) / 2147483647;
   random(); random();
-  const s = newShift(random), b = newBike(START_HEADING), dt = 1 / 120;
+  const s = newShift(random), b = newBike(), dt = 1 / 120;
   let leg = 0;
   while (s.phase !== "over") {
     // Half shade: every second trip.

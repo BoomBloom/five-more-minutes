@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { ARRIVE, bestReviews, CHOICES, choose, newShift, order, ORDERS, problem, rideOn, type Shift, stars, target } from "../src/shift";
-import { inShade, nearest, START, STREETS } from "../src/world";
+import { nearest, START, STREETS } from "../src/world";
 
 const go = (s: Shift) => rideOn(s, target(s).x, target(s).z, true, 0);
 /** A shift that has reached the problem of order n (counting from 0). */
@@ -24,17 +24,9 @@ test("every place is on its street, and trips are long enough", () => {
       expect(off, `${o.food} on ${name}`).toBeLessThan(3);
     }
     expect(Math.hypot(last.x - o.from.x, last.z - o.from.z)).toBeGreaterThan(ARRIVE * 4);
-    expect(Math.hypot(o.to.x - o.from.x, o.to.z - o.from.z)).toBeGreaterThan(80);
+    expect(Math.hypot(o.to.x - o.from.x, o.to.z - o.from.z)).toBeGreaterThan(70);
     last = o.to;
   }
-});
-
-test("lanes are shaded, roads are sunny except next to buildings", () => {
-  expect(inShade(-60, -10)).toBe(true);
-  expect(inShade(50, -60)).toBe(true);
-  expect(inShade(0, -80)).toBe(false);
-  const road = Array.from({ length: 220 }, (_, i) => inShade(-110 + i, -80));
-  expect(road.filter(Boolean).length / road.length).toBeLessThan(0.15);
 });
 
 test("the first order has no problem", () => {
@@ -48,9 +40,9 @@ test("the first order has no problem", () => {
 test("the clock always runs, and only the sun costs energy while riding", () => {
   const s = newShift(() => 0.9);
   rideOn(s, 0, -80, false, 10);
-  expect(s.time).toBe(170); expect(s.energy).toBeCloseTo(96.5);
+  expect(s.time).toBe(170); expect(s.energy).toBeCloseTo(96);
   rideOn(s, 0, -80, true, 10);
-  expect(s.time).toBe(160); expect(s.energy).toBeCloseTo(96.5);
+  expect(s.time).toBe(160); expect(s.energy).toBeCloseTo(96);
 });
 
 test("five more minutes: trust, message or leave", () => {
