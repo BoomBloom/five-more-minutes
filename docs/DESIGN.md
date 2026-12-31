@@ -21,7 +21,7 @@ A free browser game. You ride a delivery motorbike through a small model of Doha
 
 **Not in the first version:** traffic, crashes with people, upgrades, more areas, accounts, online scores, a story, sound recorded by actors.
 
-**It must never:** make the rider the joke, use real company names, invent quotes from riders, or say where Mohannad lives.
+**It must never:** make the rider the joke, use real company names, or invent quotes from riders.
 
 ## 3. One shift
 

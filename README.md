@@ -1,12 +1,14 @@
 # Five More Minutes
 
-A small 3D browser game about a food delivery rider. The game is set in Doha. Speed alone will not win it: the rider has to balance money, rating and energy.
+A small 3D browser game about a food delivery rider. The game is set in Doha. In the finished game, speed alone will not win: the rider has to balance money, rating and energy.
 
 **This is stage 2: one delivery.** Collect an order, deal with a kitchen that needs "five more minutes", bring the food to the customer and get paid. The city is still grey boxes on purpose. "Just ride a lap" from stage 1 is still there for the riding test.
 
 ## Play it
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+**[Play in your browser](https://boombloom.github.io/five-more-minutes/)**, on a computer or a phone. Nothing to install.
+
+To run it yourself, you need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 npm install
@@ -30,7 +32,7 @@ These have not happened yet. So far only automatic tests and simulated riders ha
 
 ## Who made it
 
-The idea, the design decisions and the testing are by Mohannad Abuimeish. AI tools wrote the code from those decisions. The full plan is in [docs/DESIGN.md](docs/DESIGN.md).
+The idea and the design decisions are by Mohannad Abuimeish. AI tools wrote the code from those decisions and ran the automatic tests. The full plan is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## For developers
 
